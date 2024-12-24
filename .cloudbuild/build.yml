@@ -26,8 +26,8 @@ steps:
         inputs:
           scm: codehub
           url: git@codehub.devcloud.cn-north-4.huaweicloud.com:2e2c25f56396439aa2cf8a8d7e68f2c7/ThirdParty/thirdparty_build.git
-          # branch: ${codeBranch}
-          tag: ${version}
+          branch: ${codeBranch}
+          #tag: ${version}
           lfs: false
           submodule: false
 
