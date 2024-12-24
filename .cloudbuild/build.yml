@@ -40,6 +40,6 @@ steps:
           command: bash third-party-build.sh  --lib ${lib} --version ${version} --os ${os} --soc ${soc}
     - upload_artifact:
         inputs:
-          path: "output/release-*.tar.gz"
+          path: "src/output/release-*.tar.gz"
           version: ${os}-${soc}
 
