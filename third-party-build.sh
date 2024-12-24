@@ -217,3 +217,4 @@ else
     cd ..
     bash ./third-party-compile.sh --lib $lib --os $OS --soc $SOC --version $VERSION
 fi
+pwd
