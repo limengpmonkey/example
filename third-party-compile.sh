@@ -87,7 +87,7 @@ function download_tools_chain(){
     if [ ${os} = "android" ]; then
         echo "android"
     elif [ ${os} = "android-r26" ]; then
-        /apollo/env_for_build/download_android_sdk.sh r26d
+        ${rootPath}/env_for_build/download_android_sdk.sh r26d
     
     elif [ ${soc} = "horizon-j6" ]; then
     
@@ -142,9 +142,9 @@ function android_platform_build(){
         echo "----------------begin to build: $repository -------- --------"
 
         if [ ${OS} = "android-r26" ]; then
-            NDK_Path=/apollo/src/android-ndk-r26d
+            NDK_Path=${rootPath}/src/android-ndk-r26d
         else
-            NDK_Path=/apollo/src/android-ndk-r19c
+            NDK_Path=${rootPath}/src/android-ndk-r19c
         fi
         
         release_path=${rootPath}/src/output

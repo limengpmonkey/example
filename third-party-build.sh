@@ -4,7 +4,6 @@
 set -o pipefail
 
 thirdParty_intranet_URL="git@codehub.devcloud.cn-north-4.huaweicloud.com:2e2c25f56396439aa2cf8a8d7e68f2c7/ThirdParty/"
-
 testURL="https://devcloud.cn-north-4.huaweicloud.com"
 
 lib="N"
@@ -81,6 +80,12 @@ while true; do
     esac
     shift
 done
+# codeArts LC_ALL setting
+if [ -z "$(locale -a | grep en_US.utf8)" ]; then
+    export LC_ALL=C
+else
+    export LC_ALL=en_US.utf8
+fi
 
 #params checking
 if [[ $OS == "N" || $lib == "N" || $SOC == "N" ]]; then
@@ -200,11 +205,15 @@ if [[ $lib == "all" && $OS != "N" && $SOC != "N" && $VERSION == "N" ]]; then
         
         echo "$lib----$VERSION"
         lib_get $lib $VERSION
-        docker_environment_prepared $lib $OS $SOC $VERSION
+        # docker_environment_prepared $lib $OS $SOC $VERSION
+        cd ..
+        bash ./third-party-compile.sh --lib $lib --os $OS --soc $SOC --version $VERSION
         
     done < $release_binary_file
 else 
 
     lib_get $lib $VERSION
-    docker_environment_prepared $lib $OS $SOC $VERSION
+    # docker_environment_prepared $lib $OS $SOC $VERSION
+    cd ..
+    bash ./third-party-compile.sh --lib $lib --os $OS --soc $SOC --version $VERSION
 fi
