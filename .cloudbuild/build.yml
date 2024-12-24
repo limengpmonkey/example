@@ -41,5 +41,5 @@ steps:
     - upload_artifact:
         inputs:
           path: "src/output/*.tar.gz"
-          version: ${os}-${soc}
+          version: ${os}_${soc}
 
