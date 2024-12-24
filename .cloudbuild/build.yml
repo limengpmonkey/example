@@ -1,0 +1,40 @@
+---
+version: 2.0
+
+#构建环境配置，env和envs配置为非必填项，二选一。当用户需要使用条件判断确定使用的主机规格与类型时，选择配置envs
+params:
+  - name: os
+    value: linux
+  - name: lib
+    value: glog
+  - name: soc
+    value: n
+  - name: version
+    value: n
+
+env: # 定义构建环境信息。非必填，如果不填写，默认使用X86
+  resource:
+    type: custom # 资源池类型：docker或custom，其中docker表示使用默认执行机，custom表示使用自定义执行机
+    arch: X86 # 构建环境主机类型：X86或ARM
+    pool: mona_houyi_docker #资源池名称，当type为custom时需要填写该参数
+
+#构建步骤
+steps:
+  PRE_BUILD:
+    - checkout:
+        name: checkout
+        inputs:
+          scm: codehub
+          url: git@codehub.devcloud.cn-north-4.huaweicloud.com:2e2c25f56396439aa2cf8a8d7e68f2c7/ThirdParty/thirdparty_build.git
+          branch: ${codeBranch}
+          lfs: false
+          submodule: false
+
+  BUILD:
+    - sh:
+        name: "编译"
+        image: "registry.navinfo.com/houyi-dev/apollo:dev-x86_64-18.04-20241126_t5"
+        # cache: true
+        inputs:
+          command: bash third-party-build.sh  --lib ${lib} --version ${version} --os ${os} --soc ${soc}
+
