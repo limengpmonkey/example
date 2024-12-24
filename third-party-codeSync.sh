@@ -3,10 +3,29 @@
 #set -x
 set -o pipefail
 
-#thirdParty_extranet_URL=("glog-https://github.com/google/glog.git" \
-#                         "gflags-https://github.com/gflags/gflags.git" \
-#                         "gtest-https://github.com/google/googletest.git")
-#                         "
+#thirdParty_extranet_URL=("glog@https://github.com/google/glog.git" \
+#                         "gflags@https://github.com/gflags/gflags.git" \
+#                         "gtest@https://github.com/google/googletest.git" \
+#                         "ADOL-C@https://github.com/coin-or/ADOL-C.git" \
+#                         "boost@https://github.com/boostorg/boost.git" \
+#                         "breakpad@https://github.com/google/breakpad.git" \
+#                         "ceres-solver@https://github.com/ceres-solver/ceres-solver.git"\
+#                         "civetweb@https://github.com/civetweb/civetweb.git"\
+#                         "curl@https://github.com/curl/curl.git"\
+#                         "Fast-RTPS@https://github.com/canonical/Fast-RTPS.git"\
+#                         "fmt@https://github.com/fmtlib/fmt.git"\
+#                         "glm@https://github.com/g-truc/glm.git"\
+#                         "Ipopt@https://github.com/coin-or/Ipopt.git"\
+#                         "ncurses@https://github.com/mirror/ncurses.git"\
+#                         "opencv@https://github.com/opencv/opencv.git"\
+#                         "openssl@https://github.com/openssl/openssl.git"\
+#                         "gperftools@https://github.com/gperftools/gperftools.git"\
+#                         "osqp@https://github.com/osqp/osqp.git"\
+#                         "PROJ@https://github.com/OSGeo/PROJ.git"\
+#                         "sqlite@https://github.com/sqlite/sqlite.git"\
+#                         "qdldl@https://github.com/osqp/qdldl.git"
+#)
+
                          
 thirdParty_extranet_URL=("glog=git@codehub.devcloud.cn-north-4.huaweicloud.com:2719aa6c09214a0eba6edcf72c98d3d5/ThirdParty/glog.git" \
                          "gflags=git@codehub.devcloud.cn-north-4.huaweicloud.com:2719aa6c09214a0eba6edcf72c98d3d5/ThirdParty/gflags.git" \
