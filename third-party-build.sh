@@ -146,6 +146,14 @@ function lib_get(){
                 sudo rm -rf tinyxml2
             fi
         git clone ${thirdParty_intranet_URL}tinyxml2.git -b 6.0.0
+        
+    elif [[ ${repository_name} == "opencv" ]]; then
+    
+        if [ -d "opencv_contrib" ];then
+                sudo rm -rf opencv_contrib
+            fi
+        git clone ${thirdParty_intranet_URL}opencv_contrib.git -b 4.1.1
+    
     fi
 }
 

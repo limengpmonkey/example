@@ -88,6 +88,11 @@ function download_tools_chain(){
         echo "android"
     elif [ ${os} = "android-r26" ]; then
         ${rootPath}/env_for_build/download_android_sdk.sh r26d
+        
+    elif [ ${os} = "qnx" ]; then
+        ${rootPath}/env_for_build/download_qnx_sdp.sh
+        source ./prebuilt_QHS220/qnxsdp-env.sh
+        #source ./qnx710/qnxsdp-env.sh
     
     elif [ ${soc} = "horizon-j6" ]; then
     
@@ -95,6 +100,7 @@ function download_tools_chain(){
     
     elif [ ${soc} = "horizon-j3" ]; then
          echo "horizon-j3"
+
     else
        echo "[error]: please check build --os or --soc option, current option is --os $os --soc $soc"
        exit 1
@@ -132,6 +138,12 @@ lib_build_env_free()
     unset CXX
     unset LD
     unset STRIP 
+    
+    if [ $1 = "openssl" ]; then
+    
+        unset ANDROID_NDK_HOME
+        unset CFLAGS
+    fi
 }
 
 
@@ -177,11 +189,19 @@ function android_platform_build(){
             cd $(mkdir build && echo build)
             ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DBUILD_TESTING=OFF -Dgperftools_build_benchmark=OFF
-        #elif [ ${repository} = "libuuid" ]; then
-        #    lib_build_env_prepared $NDK_Path
-        #    mkdir -p build
-            #./configure --prefix=${release_path}/${repository} --host=${TARGET} --enable-shared=yes --build x86_64-linux-gnu
-        #    ./configure --prefix=${release_path}/${repository} --host=aarch64-linux-android --enable-shared=yes --build x86_64-linux-gnu
+        elif [ ${repository} = "libuuid" ]; then
+            lib_build_env_prepared $NDK_Path
+             sudo apt-get update
+             sudo apt install autoconf automake libtool
+             sudo ln -s /usr/bin/aclocal /usr/bin/aclocal-1.13
+             sudo ln -s /usr/bin/automake /usr/bin/automake-1.13
+             autoscan
+             aclocal
+             autoconf
+             automake --add-missing
+             sleep 2s
+             export CFLAGS='-Wno-implicit-function-declaration'
+            ./configure --prefix=${release_path}/${repository} --host=${TARGET} --enable-shared=yes --build x86_64-linux-gnu
         elif [ ${repository} = "tinyxml2" ]; then
             cd $(mkdir build && echo build)
             ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
@@ -205,13 +225,61 @@ function android_platform_build(){
            sudo apt-get update
            sudo apt-get install -y tcl
            ./configure --host $TARGET --prefix=${release_path}/${repository}
+        elif [ ${repository} = "openssl" ]; then
+           lib_build_env_prepared $NDK_Path
+            export ANDROID_NDK_HOME=$NDK_Path
+            PATH=$NDK_Path/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH
+            export CFLAGS='-Wno-implicit-function-declaration'
+           ./config
+           ./Configure android-arm64 no-asm shared --prefix=${release_path}/${repository}
+        elif [ ${repository} = "ncurses" ]; then
+            lib_build_env_prepared $NDK_Path
+    	   ./configure --prefix=${release_path}/${repository} --host=${TARGET} --enable-shared=yes --with-shared=yes --with-termlib=yes --with-ticlib=yes
+    	elif [ ${repository} = "opencv" ]; then
+    	    cd $(mkdir build && echo build)
+            ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
+    	    cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DOPENCV_EXTRA_MODULES_PATH=../../opencv_contrib/modules -DBUILD_SHARED_LIBS=ON -DBUILD_ANDROID_PROJECTS=OFF -DENABLE_CXX11=ON -DBUILD_TESTS=OFF -DBUILD_PERF_TESTS=OFF -DOPENCV_GENERATE_PKGCONFIG=ON -DBUILD_opencv_python3=OFF
       else
           echo "test"
       fi
       
-      make  
+      make -j4
       make install
-      lib_build_env_free
+      lib_build_env_free ${repository}
+
+     echo "----------------build: $repository finished -----------------"
+}
+
+function qnx_platform_build(){
+        local repository=$1
+        download_tools_chain $OS $SOC
+        
+        echo "----------------begin to build: $repository -------- --------"
+
+        #if [ ${OS} = "android-r26" ]; then
+        #    NDK_Path=${rootPath}/src/android-ndk-r26d
+       # else
+       #     NDK_Path=${rootPath}/src/android-ndk-r19c
+       # fi
+        
+       release_path=${rootPath}/src/output
+       rm -rf ${release_path}/${repository}
+        
+       cd ${rootPath}/src/${repository}
+        
+        
+        # qnx build command
+       if [ ${repository} = "gtest" ]; then
+            cd $(mkdir build && echo build)
+            CMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/${repository}/qnx/toolchain-qnx.cmake
+            cmake .. -DCMAKE_TOOLCHAIN_FILE=$CMAKE_TOOLCHAIN_FILE -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DBUILD_SHARED_LIBS=ON -Dgmock_build_tests=OFF
+      else
+          echo "test"
+      fi
+      
+      make -j4
+      make install
+      #lib_build_env_free ${repository}
 
      echo "----------------build: $repository finished -----------------"
 }
@@ -240,8 +308,9 @@ function lib_build(){
         platform_package $repository_name
       
     elif [[ $OS =~ qnx ]]; then
-      
-        echo" qnx_platform build" 
+        mkdir -p output
+        qnx_platform_build $repository_name
+        platform_package $repository_name
     
     elif [[ $SOC =~ horizon-j3|horizon-j6 ]]; then
     
