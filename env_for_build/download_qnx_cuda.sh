@@ -23,7 +23,7 @@ mkdir ${qnx_cuda_folder}
 filename="release_qnx_11.4.tar.gz"
 
 if [ ! -f $filename ]; then
-    wget "https://s3-davinci-inter.didistatic.com/houyi-mirrors/as-houyi_third-party/cuda/release_qnx_11.4.tar.gz"
+    wget "http://inspurobject.navinfo.com:8009/houyi-mirrors/as-houyi_third-party/cuda/release_qnx_11.4.tar.gz"
 fi
 
 tar -zxvf ${filename} -C ${qnx_cuda_folder} || (echo "Download $filename failed, exit" && rm -rf ${qnx_cuda_folder} && exit 1)

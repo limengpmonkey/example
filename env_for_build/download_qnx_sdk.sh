@@ -3,12 +3,12 @@
 qnx_version="qnx710"
 
 rootpath=$(
-    cd $(dirname $0)/../../
+    # cd $(dirname $0)/../../
     pwd
 )
 echo "rootpath: $rootpath"
 
-basepath=$rootpath/toolchain
+basepath=$rootpath
 
 if [ -d ${basepath}/${qnx_version} ];then
     echo ${qnx_version} "already exists"
@@ -17,10 +17,10 @@ fi
 
 cd $basepath
 
-filename="qnx710.tar.gz"
+filename=${basepath}/"qnx710.tar.gz"
 
 if [ ! -f $filename ]; then
-    wget "https://s3-davinci-inter.didistatic.com/houyi-mirrors/as-houyi_third-party/qnx/qnx710.tar.gz"
+    wget "http://inspurobject.navinfo.com:8009/houyi-mirrors/as-houyi_third-party/qnx/qnx710.tar.gz"
 fi
 
 tar -zxvf ${filename} || (echo "Download $filename failed, exit" && rm -rf "qnx710.*" && exit 1)
