@@ -145,7 +145,27 @@ function lib_get(){
             if [ -d "tinyxml2" ];then
                 sudo rm -rf tinyxml2
             fi
-        git clone ${thirdParty_intranet_URL}tinyxml2.git -b 6.0.0
+        git clone ${thirdParty_intranet_URL}tinyxml2.git -b 6.0.0 
+       # cp -r tinyxml2/* ./Fast-RTPS/thirdparty/tinyxml2
+        if [ -d "asio" ];then
+                sudo rm -rf asio
+            fi
+        git clone ${thirdParty_intranet_URL}asio.git -b asio-1-5-0
+       # cp -r asio/* ./Fast-RTPS/thirdparty
+        
+        if [ -d "android-ifaddrs" ];then
+                sudo rm -rf android-ifaddrs
+            fi
+        git clone ${thirdParty_intranet_URL}android-ifaddrs.git -b master
+       # cp -r android-ifaddrs/* ./Fast-RTPS/thirdparty/android-ifaddrs
+                  
+         if [ -d "Fast-CDR" ];then
+                sudo rm -rf Fast-CDR
+            fi
+            
+         git clone ${thirdParty_intranet_URL}Fast-CDR.git -b v1.0.7
+         mkdir -p ./Fast-RTPS/thirdparty/fastcdr
+       # cp -r Fast-CDR/* ./Fast-RTPS/thirdparty/fastcdr
         
     elif [[ ${repository_name} == "opencv" ]]; then
     
@@ -153,7 +173,62 @@ function lib_get(){
                 sudo rm -rf opencv_contrib
             fi
         git clone ${thirdParty_intranet_URL}opencv_contrib.git -b 4.1.1
+
+    elif [[ ${repository_name} == "ADOL-C" ]]; then
     
+        if [ -d "ColPack" ];then
+                sudo rm -rf ColPack
+            fi
+        git clone ${thirdParty_intranet_URL}ColPack.git -b v1.0.10
+     elif [[ ${repository_name} == "curl" ]]; then
+    
+        if [ -d "openssl" ];then
+                sudo rm -rf openssl
+            fi
+        git clone ${thirdParty_intranet_URL}openssl.git -b OpenSSL_1_1_1q
+     
+     elif [[ ${repository_name} == "breakpad" ]]; then
+        cd breakpad
+        git checkout f7428bc397fd1e5bd6162a592ebc988d6d585eb3
+        mkdir -p src/third_party/lss
+        cp ../../linux-syscall-support-master/linux_syscall_support.h  src/third_party/lss/
+        cd ..
+     elif [[ ${repository_name} == "ceres-solver" ]]; then
+            if [ -d "eigen" ];then
+                sudo rm -rf eigen
+            fi
+            git clone ${thirdParty_intranet_URL}eigen.git -b 3.3.7
+            
+            if [ -d "glog" ];then
+                sudo rm -rf glog
+            fi
+            git clone ${thirdParty_intranet_URL}glog.git -b v0.4.0
+      
+      elif [[ ${repository_name} == "PROJ" ]]; then
+            if [ -d "sqlite" ];then
+                sudo rm -rf sqlite
+            fi
+            git clone ${thirdParty_intranet_URL}sqlite.git -b version-3.38.0
+            
+            if [ -d "curl" ];then
+                sudo rm -rf curl
+            fi
+            git clone ${thirdParty_intranet_URL}curl.git -b curl-7_68_0
+            
+            if [ -d "libtiff" ];then
+                sudo rm -rf libtiff
+            fi
+            git clone ${thirdParty_intranet_URL}libtiff.git -b v4.0.9
+            
+            if [ -d "openssl" ];then
+                sudo rm -rf openssl
+            fi
+            git clone ${thirdParty_intranet_URL}openssl.git -b OpenSSL_1_1_1q
+            
+            #if [ -d "zlib" ];then
+            #    sudo rm -rf zlib
+            #fi
+            #git clone ${thirdParty_intranet_URL}zlib.git -b v1.3.1
     fi
 }
 

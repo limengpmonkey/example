@@ -173,22 +173,32 @@ function android_platform_build(){
             cd $(mkdir build && echo build)
             ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DBUILD_SHARED_LIBS=ON -DHAVE_EXECINFO_H=False -DBUILD_TESTING=False
+            
+        # gflags    
         elif [ ${repository} = "gflags" ]; then
             cd $(mkdir build && echo build)
             ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DBUILD_SHARED_LIBS=ON -DBUILD_gflags_nothreads_LIB=OFF
+            
+        # gtest
         elif [ ${repository} = "gtest" ]; then
             cd $(mkdir build && echo build)
             ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DBUILD_SHARED_LIBS=ON -Dgmock_build_tests=OFF
+            
+        #yaml-cpp
         elif [ ${repository} = "yaml-cpp" ]; then
             cd $(mkdir build && echo build)
             ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28  -DYAML_CPP_BUILD_TESTS=OFF -DYAML_BUILD_SHARED_LIBS=ON
+            
+        #gperftools
         elif [ ${repository} = "gperftools" ]; then
             cd $(mkdir build && echo build)
             ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DBUILD_TESTING=OFF -Dgperftools_build_benchmark=OFF
+            
+        #libuuid
         elif [ ${repository} = "libuuid" ]; then
             lib_build_env_prepared $NDK_Path
              sudo apt-get update
@@ -202,29 +212,53 @@ function android_platform_build(){
              sleep 2s
              export CFLAGS='-Wno-implicit-function-declaration'
             ./configure --prefix=${release_path}/${repository} --host=${TARGET} --enable-shared=yes --build x86_64-linux-gnu
+            
+         #tinyxml2
         elif [ ${repository} = "tinyxml2" ]; then
             cd $(mkdir build && echo build)
             ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DYAML_BUILD_SHARED_LIBS=ON
-        # elif [ ${repository} = "Fast-RTPS" ]; then
-         #   cd $(mkdir build && echo build)
-         #   ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
-         #   cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DTINYXML2_SOURCE_DIR=../../tinyxml2
+            
+        #Fast-RTPS
+        elif [ ${repository} = "Fast-RTPS" ]; then
+	     cd ../Fast-CDR
+             cd $(mkdir BUILD && echo BUILD)
+             ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
+             cmake .. -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28
+              make
+             sudo make install
 
-         elif [ ${repository} = "osqp" ]; then
+	     cd ../../Fast-RTPS
+            cd $(mkdir build_source111 && echo build_source111)
+	    lib_build_env_prepared $NDK_Path
+            ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
+            cmake .. -DCMAKE_C_COMPILER=$TOOLCHAIN/bin/$TARGET$API-clang -DCMAKE_CXX_COMPILER=$TOOLCHAIN/bin/$TARGET$API-clang++  -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DTHIRDPARTY=ON 
+
+        #osqp
+        elif [ ${repository} = "osqp" ]; then
             cd $(mkdir build && echo build)
             ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28
-         elif [ ${repository} = "fmt" ]; then
+        
+        #fmt
+        elif [ ${repository} = "fmt" ]; then
             cd $(mkdir build && echo build)
             ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
 	    cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DBUILD_SHARED_LIBS=TRUE -DFMT_TEST=OFF
+	
+	#civetweb    
+	elif [ ${repository} = "civetweb" ]; then
+            cd $(mkdir BUILD && echo BUILD)
+            ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
+	    cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DBUILD_SHARED_LIBS=TRUE -DCIVETWEB_BUILD_TESTING=OFF
         elif [ ${repository} = "sqlite" ]; then
            lib_build_env_prepared $NDK_Path
            mkdir -p build
            sudo apt-get update
            sudo apt-get install -y tcl
            ./configure --host $TARGET --prefix=${release_path}/${repository}
+        
+        #openssl   
         elif [ ${repository} = "openssl" ]; then
            lib_build_env_prepared $NDK_Path
             export ANDROID_NDK_HOME=$NDK_Path
@@ -232,13 +266,135 @@ function android_platform_build(){
             export CFLAGS='-Wno-implicit-function-declaration'
            ./config
            ./Configure android-arm64 no-asm shared --prefix=${release_path}/${repository}
+           
+        #ncurses
         elif [ ${repository} = "ncurses" ]; then
             lib_build_env_prepared $NDK_Path
     	   ./configure --prefix=${release_path}/${repository} --host=${TARGET} --enable-shared=yes --with-shared=yes --with-termlib=yes --with-ticlib=yes
+    	
+    	#opencv
     	elif [ ${repository} = "opencv" ]; then
     	    cd $(mkdir build && echo build)
             ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
     	    cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DOPENCV_EXTRA_MODULES_PATH=../../opencv_contrib/modules -DBUILD_SHARED_LIBS=ON -DBUILD_ANDROID_PROJECTS=OFF -DENABLE_CXX11=ON -DBUILD_TESTS=OFF -DBUILD_PERF_TESTS=OFF -DOPENCV_GENERATE_PKGCONFIG=ON -DBUILD_opencv_python3=OFF
+    	    
+    	#ADOL-C
+    	elif [ ${repository} = "ADOL-C" ]; then
+    	    lib_build_env_prepared $NDK_Path
+    	    cd ../ColPack
+    	    autoreconf -vif
+           ./configure --prefix=${release_path}/ColPack --host=${TARGET} --enable-shared=yes
+            make -j4
+            make install
+            
+            cd ../${repository}
+            ./configure ac_cv_func_malloc_0_nonnull=yes ac_cv_func_realloc_0_nonnull=yes --prefix=${release_path}/${repository} --host $TARGET --build x86_64-linux-gnu --with-colpack=${release_path}/ColPack --enable-shared=yes --with-pic
+      elif [ ${repository} = "curl" ]; then
+            cd ../openssl
+            lib_build_env_prepared $NDK_Path
+            export ANDROID_NDK_HOME=$NDK_Path
+            PATH=$NDK_Path/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH
+            export CFLAGS='-Wno-implicit-function-declaration'
+           ./config
+           ./Configure android-arm64 no-asm shared --prefix=${release_path}/openssl
+           make -j4
+           make install
+           
+           cd ../${repository}
+           cd $(mkdir build && echo build)
+           ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
+           cmake .. -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DOPENSSL_ROOT_DIR=${release_path}/openssl
+           
+        #breakpad   
+        elif [ ${repository} = "breakpad" ]; then
+            lib_build_env_prepared $NDK_Path
+            ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
+            sudo apt-get update
+            sudo apt-get install libc6-dev-i386 binutils-dev -y
+            
+           ./configure --host $TARGET --build x86_64-linux-gnu --prefix=${release_path}/${repository} --disable-tools
+           # --disable-largefile  
+
+       #ceres-solver
+       elif [ ${repository} = "ceres-solver" ]; then
+          echo "dependence build glog ...."
+          cd ../glog
+          cd $(mkdir build && echo build)
+          pwd
+          ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
+          cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/glog -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DBUILD_SHARED_LIBS=ON -DHAVE_EXECINFO_H=False -DBUILD_TESTING=False
+          make -j4
+          make install
+          
+          echo "dependence build eigen ...."
+          cd ../../eigen
+          cd $(mkdir build && echo build)
+          pwd
+          cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/eigen -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF
+          make -j4
+          make install
+          
+          echo " building ceres-solver..."
+          cd ../../ceres-solver
+          cd $(mkdir build && echo build)
+          pwd
+          echo ${release_path}/glog/lib/cmake/glog
+          cmake .. -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DEXPORT_BUILD_DIR=ON -DBUILD_SHARED_LIBS=ON -DGFLAGS=OFF -DBUILD_EXAMPLES=OFF -DEigen3_DIR=${release_path}/eigen/share/eigen3/cmake -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCUSTOM_BLAS=OFF -DGLOG_INCLUDE_DIR=/apollo/src/output/glog/include -DGLOG_LIBRARY=/apollo/src/output/glog/lib -DMINIGLOG=ON
+              
+        #PROJ
+        elif [ ${repository} = "PROJ" ]; then
+      
+           lib_build_env_prepared $NDK_Path
+           echo "dependence build openssl..."
+           cd ../openssl
+            export ANDROID_NDK_HOME=$NDK_Path
+            PATH=$NDK_Path/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH
+            export CFLAGS='-Wno-implicit-function-declaration'
+           ./config
+           ./Configure android-arm64 no-asm shared --prefix=${release_path}/openssl no-async
+           make -j4
+           make install
+           lib_build_env_free ${repository}
+           
+           lib_build_env_prepared $NDK_Path
+           echo "dependence build curl..."
+           cd ../curl
+           lib_build_env_prepared $NDK_Path
+          ./buildconf
+          ./configure --host $TARGET --build x86_64-linux-gnu --prefix=${release_path}/curl --with-ssl=${release_path}/openssl --with-zlib=${release_path}/zlib
+           make -j4
+           make install
+            lib_build_env_free ${repository}
+          
+           echo "dependence build sqlite..."
+           lib_build_env_prepared $NDK_Path
+           cd ../sqlite
+           sudo apt-get update
+           sudo apt-get install -y tcl
+           ./configure --host $TARGET --prefix=${release_path}/sqlite --with-pic --with-gnu-ld --build x86_64-linux-gnu
+           make -j4
+           make install
+           lib_build_env_free ${repository}
+                  
+           echo "dependence build libtiff..."
+           lib_build_env_prepared $NDK_Path
+           cd ../libtiff
+         #  lib_build_env_prepared $NDK_Path
+           #cd $(mkdir BUILD && echo BUILD)
+           #cmake .. -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DBUILD_SHARED_LIBS=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${release_path}/libtiff
+           #export LIBS=-lm
+           ./configure --host x86_64-unknown-linux-gnu --prefix=${release_path}/libtiff --enable-shared --disable-static
+           make -j4
+           make install
+           lib_build_env_free ${repository}
+           
+           echo "building PROJ...."
+           #lib_build_env_prepared $NDK_Path
+           ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
+           cd ../PROJ
+           cd $(mkdir build && echo build)
+          #sudo apt install sqlite3
+          cmake .. -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DEXE_SQLITE3=/usr/bin/sqlite3 -DSQLITE3_INCLUDE_DIR=../../output/sqlite/include -DSQLITE3_LIBRARY=../../output/sqlite/lib/libsqlite3.so -DCURL_INCLUDE_DIR=${release_path}/curl/include -DCURL_LIBRARY=${release_path}/curl/lib/libcurl.so  -DTIFF_INCLUDE_DIR=../../output/libtiff/include -DTIFF_LIBRARY_RELEASE=../../output/libtiff/lib/libtiff.so -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DAPPLE=False
       else
           echo "test"
       fi
@@ -285,7 +441,12 @@ function qnx_platform_build(){
 }
 
 function platform_package(){
-
+    # new_str=$(echo $str | tr '/' '-')
+    if [[ $VERSION == *\/* ]]; then
+        new_str=$(echo $VERSION | tr '/' '-')
+        VERSION=$new_str
+    fi    
+     
      tar_name=release_$1_${OS}_${VERSION}.tar.gz
      cd ${rootPath}/src/output
      rm -rf $tar_name
