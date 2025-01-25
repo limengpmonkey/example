@@ -191,7 +191,7 @@ function lib_get(){
         cd breakpad
         git checkout f7428bc397fd1e5bd6162a592ebc988d6d585eb3
         mkdir -p src/third_party/lss
-        cp ../../linux-syscall-support-master/linux_syscall_support.h  src/third_party/lss/
+        cp ../../dependence/breakpad/linux-syscall-support-master/linux_syscall_support.h  src/third_party/lss/
         cd ..
      elif [[ ${repository_name} == "ceres-solver" ]]; then
             if [ -d "eigen" ];then
