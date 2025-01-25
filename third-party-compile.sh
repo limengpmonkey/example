@@ -223,7 +223,7 @@ function android_platform_build(){
         elif [ ${repository} = "Fast-CDR" ]; then
              cd $(mkdir BUILD && echo BUILD)
              ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
-             cmake .. -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28
+             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28
             
         #Fast-RTPS
         elif [ ${repository} = "Fast-RTPS" ]; then
