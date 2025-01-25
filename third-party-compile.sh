@@ -85,7 +85,7 @@ function download_tools_chain(){
     local os=$1
     local soc=$2
     if [ ${os} = "android" ]; then
-        echo "android"
+        ${rootPath}/env_for_build/download_android_sdk.sh r19c
     elif [ ${os} = "android-r26" ]; then
         ${rootPath}/env_for_build/download_android_sdk.sh r26d
         
