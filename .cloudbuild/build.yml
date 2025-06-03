@@ -34,12 +34,12 @@ steps:
   BUILD:
     - sh:
         name: "编译"
-        image: "registry.navinfo.com/houyi-dev/apollo:dev-x86_64-18.04-20241126_t5"
+        image: "registry.navinfo.com/houyi-dev/auto:v5.8"
         # cache: true
         inputs:
           command: bash third-party-build.sh  --lib ${lib} --version ${version} --os ${os} --soc ${soc}
-    - upload_artifact:
-        inputs:
-          path: "src/output/*.tar.gz"
-          version: ${os}_${soc}
+    # - upload_artifact:
+    #    inputs:
+    #      path: "src/output/*.tar.gz"
+    #      version: ${os}_${soc}
 
