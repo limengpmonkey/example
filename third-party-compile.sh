@@ -55,8 +55,8 @@ while true; do
      --soc)
         shift;
         SOC=$1
-        [[ ! $SOC =~ horizon-j3|horizon-j6|8155|8255 ]] && {
-            echo "soc value must be: horiizon-j3, horizon-j6"
+        [[ ! $SOC =~ horizon-j3|horizon-j6|8155|8255|x86_64 ]] && {
+            echo "soc value must be: horizon-j3, horizon-j6,x86_64"
             exit 1
         }
         ;;
@@ -446,6 +446,232 @@ function qnx_platform_build(){
      echo "----------------build: $repository finished -----------------"
 }
 
+function linux_platform_build(){
+        local repository=$1
+        echo "----------------begin to build: $repository -------- --------"
+        
+        ARGUMENTS_INSTALL=""
+
+       release_path=${rootPath}/src/output
+       rm -rf ${release_path}/${repository}
+        
+       cd ${rootPath}/src/${repository}
+        
+        
+        # linux build command
+       if [ ${repository} = "apriltag" ]; then
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON 
+       elif [ ${repository} = "boost" ]; then
+            ./bootstrap.sh --prefix=${release_path}/${repository} --with-libraries=all
+            ./b2 link=shared threading=multi variant=release install -j16
+       elif [ ${repository} = "cereal" ]; then
+           cd $(mkdir build && echo build)
+           sudo apt-get update
+           sudo apt-get install gcc-multilib g++-multilib doxygen -y
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository}
+       elif [ ${repository} = "eigen" ]; then
+           cd $(mkdir build && echo build)
+           sudo apt-get update
+           sudo apt-get install libsuitesparse-dev libsuperlu-dev -y
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -Wno-dev
+       elif [ ${repository} = "glog" ]; then
+           cd ../gflags
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/gflags -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+           make -j4
+           make install
+           echo "building glog...."
+           cd ../../glog
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -Dgflags_DIR=${release_path}/gflags/lib/cmake/gflags
+       elif [ ${repository} = "gflags" ]; then
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+       elif [ ${repository} = "ceres-solver" ]; then
+           cd ../gflags
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/gflags -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+           make -j4
+           make install
+           echo "building glog...."
+           cd ../../glog
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/glog -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -Dgflags_DIR=${release_path}/gflags/lib/cmake/gflags
+           make -j4
+           make install
+           cd ../../eigen
+           cd $(mkdir build && echo build)
+           # sudo apt-get update
+           # sudo apt-get install libsuitesparse-dev libsuperlu-dev -y
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/eigen -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -Wno-dev
+           make -j4
+           make install
+           
+           cd ../../ceres-solver
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -Dglog_DIR=${release_path}/glog/lib/cmake/glog -DGLOG_INCLUDE_DIR=${release_path}/glog/include -DEigen3_DIR=${release_path}/eigen/share/eigen3/cmake/Eigen3Config.cmake -DGLOG_LIBRARY=${release_path}/glog/lib -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+           
+       elif [ ${repository} = "openssl" ]; then
+           ./config 
+           ./Configure shared --prefix=${release_path}/${repository}
+          
+       elif [ ${repository} = "curl" ]; then
+       
+           cd ../openssl
+           ./config 
+           ./Configure shared --prefix=${release_path}/openssl
+           make -j8
+           make install
+           
+           cd ../curl
+           ./buildconf -fi
+           ./configure --prefix=${release_path}/${repository} --with-ssl=${release_path}/openssl --with-pic --enable-shared --enable-static=no
+       elif [ ${repository} = "FFmpeg" ]; then
+       
+           cd ../x264-snapshot-20180730-2245-stable
+           ./configure --enable-shared --disable-static --prefix=${release_path}/${repository}
+           make -j4
+           make install
+           
+           cd ../FFmpeg
+           ./configure --disable-static --enable-shared --prefix=${release_path}/${repository} --enable-libx264 --enable-gpl --extra-cflags="-I${rootPath}/src/x264-snapshot-20180730-2245-stable" --extra-ldflags="-L${rootPath}/src/x264-snapshot-20180730-2245-stable" --enable-small --extra-libs="-lpthread -lm"
+           
+        elif [ ${repository} = "gtest" ]; then
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+        
+        elif [ ${repository} = "jsoncpp" ]; then
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON 
+        
+        elif [ ${repository} = "libyuv" ]; then
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+           
+        elif [ ${repository} = "qpOASES" ]; then
+           cd $(mkdir build && echo build)
+           export CFLAGS="-fPIC"
+           export CXXFLAGS="-fPIC"
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+        elif [ ${repository} = "libzmq" ]; then
+           ./autogen.sh -fi
+           ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic
+        
+        elif [ ${repository} = "log4cplus" ]; then
+           
+           mv ${rootPath}/src/catch/* ./catch
+           mv ${rootPath}/src/threadpool/* ./threadpool
+           
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+        
+        elif [ ${repository} = "lz4" ]; then
+            
+            ARGUMENTS_INSTALL="PREFIX=${release_path}/${repository}"
+           
+        elif [ ${repository} = "mozjpeg" ]; then
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+         elif [ ${repository} = "nanopb" ]; then
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+        elif [ ${repository} = "opencv" ]; then
+    	    cd $(mkdir build && echo build)
+    	    cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DOPENCV_EXTRA_MODULES_PATH=${release_path}/src/opencv_contrib/opencv_contrib/modules -DBUILD_SHARED_LIBS=ON -DBUILD_ANDROID_PROJECTS=OFF -DENABLE_CXX11=ON -DBUILD_TESTS=OFF -DBUILD_PERF_TESTS=OFF -DOPENCV_GENERATE_PKGCONFIG=ON -DBUILD_opencv_python3=OFF
+    	    
+    	    # need copy ippicv_2019_lnx_intel64_general_20180723.tgz & v0.1.1d.zip to build/3rdparty directory or change to local 
+    	 elif [ ${repository} = "osqp" ]; then
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+         elif [ ${repository} = "sqlite" ]; then
+            ./configure --prefix=${release_path}/${repository} --enable-shared --with-pic
+         elif [ ${repository} = "vsomeip" ]; then
+            cd ../boost
+            ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
+            ./b2 link=shared threading=multi variant=release install -j16
+            
+            cd ../vsomeip
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBOOST_ROOT=${release_path}/boost
+            
+         elif [ ${repository} = "x264" ]; then
+            ./configure --prefix=${release_path}/${repository} --enable-pic --enable-shared
+            
+         elif [ ${repository} = "x265" ]; then
+            cd source
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -Wno-dev -DENABLE_STATIC=OFF
+            
+          elif [ ${repository} = "yaml-cpp" ]; then
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DYAML_BUILD_SHARED_LIBS=ON  -DBUILD_SHARED_LIBS=ON -DYAML_CPP_BUILD_TESTS=OFF
+          
+          elif [ ${repository} = "zlib" ]; then
+             ./configure --prefix=${release_path}/${repository}
+          
+          elif [ ${repository} = "protobuf" ]; then
+             ./autogen.sh
+             ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic
+          
+          elif [ ${repository} = "abseil-cpp" ]; then
+             cd $(mkdir build && echo build)
+             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=False
+             
+          elif [ ${repository} = "ADOL-C" ]; then
+    	    cd ../ColPack
+    	    autoreconf -vif
+           ./configure --prefix=${release_path}/ColPack --enable-shared=yes
+            make -j4
+            make install
+            
+            cd ../${repository}
+            ./configure ac_cv_func_malloc_0_nonnull=yes ac_cv_func_realloc_0_nonnull=yes --prefix=${release_path}/${repository} --with-colpack=${release_path}/ColPack --enable-shared=yes --with-pic
+          
+          elif [ ${repository} = "benchmark" ]; then
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DGOOGLETEST_PATH=${rootPath}/src/gtest
+          
+          elif [ ${repository} = "civetweb" ]; then
+            cd $(mkdir BUILD && echo BUILD)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCIVETWEB_BUILD_TESTING=OFF
+            
+          elif [ ${repository} = "CLI11" ]; then
+            cd $(mkdir BUILD && echo BUILD)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+            
+          elif [ ${repository} = "Fast-CDR" ]; then
+             cd $(mkdir BUILD && echo BUILD)
+             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+             
+          elif [ ${repository} = "Fast-RTPS" ]; then
+	     #cd ../Fast-CDR
+             # cd $(mkdir BUILD && echo BUILD)
+             # cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/Fast-CDR -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+             # make -j4
+             # make install
+
+	     # cd ../../Fast-RTPS
+            cd $(mkdir build_source111 && echo build_source111)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DTHIRDPARTY=ON -DCMAKE_CXX_STANDARD=11
+       else
+          echo "test"
+       
+       fi
+      
+      make -j4
+      make install ${ARGUMENTS_INSTALL}
+
+     echo "----------------build: $repository finished -----------------"
+}
+
+function upload_cloud(){
+    local repo_name=$1
+    local package_name=$2
+    python3 ../../env_for_build/upload/upload_to_ni_volcano_cloud.py ./${package_name} "thirdparty_components/${repo_name}/${package_name}"
+    
+}
+
 function platform_package(){
     # new_str=$(echo $str | tr '/' '-')
     if [[ $VERSION == *\/* ]]; then
@@ -453,13 +679,17 @@ function platform_package(){
         VERSION=$new_str
     fi    
      
-     tar_name=release_$1_${OS}_${VERSION}.tar.gz
+     time=$(date "+%Y.%m%d.%H%M%S")
+     tar_name=$1_${OS}_${VERSION}_${time}.tar.gz
      cd ${rootPath}/src/output
      rm -rf $tar_name
      cd $1
      
      echo "----------------package name:$tar_name-----------------------"
      tar -cvzf ${rootPath}/src/output/$tar_name *
+     cd ..
+     # upload_cloud $1 ${tar_name}
+
      cd ${rootPath}
      
      echo "----------------package name:$tar_name is OK-----------------"
@@ -484,9 +714,9 @@ function lib_build(){
          echo "horizon_platform build"
     
     else
-    
-        echo "liunx os build"
-    
+       mkdir -p output
+       linux_platform_build $repository_name
+       platform_package $repository_name
     fi
     
 }

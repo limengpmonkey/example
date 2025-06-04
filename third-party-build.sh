@@ -3,13 +3,17 @@
 #set -x
 set -o pipefail
 
-thirdParty_intranet_URL="git@codehub.devcloud.cn-north-4.huaweicloud.com:2e2c25f56396439aa2cf8a8d7e68f2c7/ThirdParty/"
+#thirdParty_intranet_URL="git@codehub.devcloud.cn-north-4.huaweicloud.com:2e2c25f56396439aa2cf8a8d7e68f2c7/ThirdParty/"
+thirdParty_intranet_URL="git@codehub.devcloud.cn-north-4.huaweicloud.com:2e2c25f56396439aa2cf8a8d7e68f2c7/ThirdParty/3rdSource/"
 testURL="https://devcloud.cn-north-4.huaweicloud.com"
 
 lib="N"
 OS="N"
 SOC="N"
 VERSION="N"
+
+# cd /apollo 
+pwd
 
 rootPath=$(pwd)
 
@@ -64,8 +68,8 @@ while true; do
      --soc)
         shift;
         SOC=$1
-        [[ ! $SOC =~ horizon-j3|horizon-j6|8155|8255 ]] && {
-            echo "soc value must be: horiizon-j3, horizon-j6"
+        [[ ! $SOC =~ horizon-j3|horizon-j6|8155|8255|x86_64 ]] && {
+            echo "soc value must be: horiizon-j3, horizon-j6,x86_64"
             exit 1
         }
         ;;
@@ -100,6 +104,7 @@ else
     exit 1
 fi
 
+rm -rf src
 mkdir -p src
 cd src
 
@@ -119,12 +124,12 @@ function lib_get(){
     echo "-------------------codesync start:$repository_name $version_num --------------------"
     
     if [ -d "${repository_name}" ];then
-        sudo rm -rf ${repository_name}
+        rm -rf ${repository_name}
     fi
     
     git clone ${thirdParty_intranet_URL}${repository_name}.git -b $version_num
     cd $repository_name
-    if [[ $(git describe --tags) != $version_num ]]; then
+    if [[ $(git tag --contains HEAD) != *"$version_num"* ]] && [[ ${repository_name} != libyuv ]] && [[ ${repository_name} != x264 ]]; then
         cd ..
         rm -rf $repository_name
         echo "[error]: please check $repository_name version number, $version_num isn't exist"
@@ -136,7 +141,7 @@ function lib_get(){
     if [[ ${repository_name} == "osqp" ]]; then
     
             if [ -d "qdldl" ];then
-                sudo rm -rf qdldl
+                rm -rf qdldl
             fi
         git clone ${thirdParty_intranet_URL}qdldl.git -b v0.1.3
         cp -r qdldl/* ./osqp/lin_sys/direct/qdldl/qdldl_sources
@@ -170,22 +175,35 @@ function lib_get(){
     elif [[ ${repository_name} == "opencv" ]]; then
     
         if [ -d "opencv_contrib" ];then
-                sudo rm -rf opencv_contrib
+                rm -rf opencv_contrib
             fi
         git clone ${thirdParty_intranet_URL}opencv_contrib.git -b 4.1.1
 
     elif [[ ${repository_name} == "ADOL-C" ]]; then
     
         if [ -d "ColPack" ];then
-                sudo rm -rf ColPack
+               rm -rf ColPack
             fi
         git clone ${thirdParty_intranet_URL}ColPack.git -b v1.0.10
+    elif [[ ${repository_name} == "glog" ]]; then
+    
+        if [ -d "gflags" ];then
+                rm -rf gflags
+        fi
+        git clone ${thirdParty_intranet_URL}gflags.git -b v2.2.2
      elif [[ ${repository_name} == "curl" ]]; then
     
         if [ -d "openssl" ];then
-                sudo rm -rf openssl
+                rm -rf openssl
             fi
-        git clone ${thirdParty_intranet_URL}openssl.git -b OpenSSL_1_1_1q
+        git clone ${thirdParty_intranet_URL}openssl.git -b openssl-3.4.0
+     
+      elif [[ ${repository_name} == "benchmark" ]]; then
+    
+        if [ -d "gtest" ];then
+                rm -rf gtest
+            fi
+        git clone ${thirdParty_intranet_URL}gtest.git -b release-1.12.1
      
      elif [[ ${repository_name} == "breakpad" ]]; then
         cd breakpad
@@ -195,33 +213,64 @@ function lib_get(){
         cd ..
      elif [[ ${repository_name} == "ceres-solver" ]]; then
             if [ -d "eigen" ];then
-                sudo rm -rf eigen
+                rm -rf eigen
             fi
             git clone ${thirdParty_intranet_URL}eigen.git -b 3.3.7
             
             if [ -d "glog" ];then
-                sudo rm -rf glog
+                rm -rf glog
             fi
-            git clone ${thirdParty_intranet_URL}glog.git -b v0.4.0
+            git clone ${thirdParty_intranet_URL}glog.git -b v0.6.0
+            
+            if [ -d "gflags" ];then
+                rm -rf gflags
+            fi
+            git clone ${thirdParty_intranet_URL}gflags.git -b v2.2.2
       
+     elif [[ ${repository_name} == "FFmpeg" ]]; then
+            #if [ -d "eigen" ];then
+            #    rm -rf eigen
+            #fi
+            #git clone ${thirdParty_intranet_URL}eigen.git -b 3.3.7
+            wget http://inspurobject.navinfo.com:8009/houyi-mirrors/deps_third_party/ffmpeg/x264-snapshot-20180730-2245-stable.tar.bz2
+            tar -xjvf x264-snapshot-20180730-2245-stable.tar.bz2 
+            rm -rf x264-snapshot-20180730-2245-stable.tar.bz2
+      
+      elif [[ ${repository_name} == "log4cplus" ]]; then
+
+            rm -rf catch
+            rm -rf threadpool
+            wget https://ads-mirror.tos-cn-beijing-selfdrive.volces.com/thirdparty_components_dependence/log4cplus/catch.zip
+            unzip catch.zip
+            mv Catch2-* ./catch
+            wget https://ads-mirror.tos-cn-beijing-selfdrive.volces.com/thirdparty_components_dependence/log4cplus/threadpool.zip
+            unzip -j threadpool.zip -d threadpool
+      
+      elif [[ ${repository_name} == "vsomeip" ]]; then
+
+            if [ -d "boost" ];then
+                rm -rf boost 
+            fi
+            git clone ${thirdParty_intranet_URL}boost.git -b boost-1.74.0
+            
       elif [[ ${repository_name} == "PROJ" ]]; then
             if [ -d "sqlite" ];then
-                sudo rm -rf sqlite
+                rm -rf sqlite
             fi
             git clone ${thirdParty_intranet_URL}sqlite.git -b version-3.38.0
             
             if [ -d "curl" ];then
-                sudo rm -rf curl
+                rm -rf curl
             fi
             git clone ${thirdParty_intranet_URL}curl.git -b curl-7_68_0
             
             if [ -d "libtiff" ];then
-                sudo rm -rf libtiff
+                rm -rf libtiff
             fi
             git clone ${thirdParty_intranet_URL}libtiff.git -b v4.0.9
             
             if [ -d "openssl" ];then
-                sudo rm -rf openssl
+                rm -rf openssl
             fi
             git clone ${thirdParty_intranet_URL}openssl.git -b OpenSSL_1_1_1q
             
@@ -230,6 +279,7 @@ function lib_get(){
             #fi
             #git clone ${thirdParty_intranet_URL}zlib.git -b v1.3.1
     fi
+    cd ..
 }
 
 function docker_environment_prepared(){
@@ -238,32 +288,18 @@ function docker_environment_prepared(){
     local os=$2
     local soc=$3
     local version=$4
-    container_name="apollo_thirdparty_${USER}"
-    BUILD_CMD="bash ./third-party-compile.sh --lib $lib_name --os $os --soc $soc --version $version"
-    echo $BUILD_CMD
-    
-    echo "-----------------------------docker checked-------------------------------------"
-    
-    if ! docker ps -a --format '{{.Names}}' | grep "^${container_name}$" > /dev/null; then
-        docker run -itd \
-            --privileged \
-            --name ${container_name} \
-            -e DISPLAY="${DISPLAY:-:0}" \
-            -e DOCKER_USER="${USER}" \
-            -e USER="${USER}" \
-            -e DOCKER_USER_ID="$(id -u)" \
-            -e DOCKER_GRP="$(id -g -n)" \
-            -e DOCKER_GRP_ID="$(id -g)" \
-            --net host \
-            -w /apollo \
-            --pid=host \
-            -v "$(pwd)":/apollo \
-            "apolloauto/apollo:dev-x86_64-18.04-20210517_1712" \
-            /bin/bash
-    fi
-        
-    echo "---------------------------enter docker to build:$lib---------------------------------"
-    docker exec -u "root" ${container_name} /bin/bash -c "${BUILD_CMD}"
+
+    Ares_DOCKER_IMAGE="registry.navinfo.com/houyi-dev/auto:v5.8"
+    BUILD_CMD="cd /apollo && ls && bash ./third-party-compile.sh --lib $lib_name --os $os --soc $soc --version $version"
+
+    docker run --rm \
+        --name apollo_dev_3rdparty \
+        -v /etc/localtime:/etc/localtime \
+        -v /etc/timezone:/etc/timezone  \
+        -v ~/.ssh/:"/.ssh/" \
+        -v "$(pwd)":/apollo  \
+        $Ares_DOCKER_IMAGE \
+        /bin/bash -c "${BUILD_CMD}"
 }
 
 if [[ $lib == "all" && $OS != "N" && $SOC != "N" && $VERSION == "N" ]]; then
@@ -296,8 +332,7 @@ if [[ $lib == "all" && $OS != "N" && $SOC != "N" && $VERSION == "N" ]]; then
 else 
 
     lib_get $lib $VERSION
-    # docker_environment_prepared $lib $OS $SOC $VERSION
-    cd ..
-    bash ./third-party-compile.sh --lib $lib --os $OS --soc $SOC --version $VERSION
+    docker_environment_prepared $lib $OS $SOC $VERSION    
+    # bash ./third-party-compile.sh --lib $lib --os $OS --soc $SOC --version $VERSION
 fi
 pwd
