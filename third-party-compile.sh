@@ -455,12 +455,12 @@ function j6e_platform_build(){
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
         elif [ ${repository} = "boost" ]; then
-            j6e_build_env_prepared
-            
+            ./bootstrap.sh --show-libraries
             ./bootstrap.sh --prefix=${release_path}/${repository} --with-libraries=all
             sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/appsdk\/toolchain\/arm-gnu-toolchain-12.2.rel1-x86_64-aarch64-none-linux-gnu\/bin\/aarch64-none-linux-gnu-gcc : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
             
             echo "alias asm_sources : "asm/make_arm64_aapcs_elf_gas.S" ;" >> ./libs/context/build/Jamfile.v2
+            j6e_build_env_prepared
             ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared threading=multi variant=release --without-graph_parallel --without-mpi install -j16
         elif [ ${repository} = "cereal" ]; then
             cd $(mkdir build && echo build)
@@ -674,13 +674,13 @@ function j6e_platform_build(){
             ./configure --prefix=${release_path}/${repository} --enable-shared --with-pic --host=aarch64-none-linux-gnu 
             
           elif [ ${repository} = "vsomeip" ]; then
-             j6e_build_env_prepared
-            # export LDFLAGS="-Wl,--dynamic-linker=/apollo/src/arm-gnu-toolchain-12.2.rel1-x86_64-aarch64-none-linux-gnu/aarch64-none-linux-gnu/libc/lib/ld-linux-aarch64.so.1"
-             cd ../boost
+            cd ../boost
+            ./bootstrap.sh --show-libraries
             ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
             sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/appsdk\/toolchain\/arm-gnu-toolchain-12.2.rel1-x86_64-aarch64-none-linux-gnu\/bin\/aarch64-none-linux-gnu-gcc : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
             
             echo "alias asm_sources : "asm/make_arm64_aapcs_elf_gas.S" ;" >> ./libs/context/build/Jamfile.v2
+            j6e_build_env_prepared
             ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared threading=multi variant=release --without-graph_parallel --without-mpi install -j16
             
             cd ../vsomeip
@@ -779,7 +779,14 @@ function j6e_platform_build(){
     	
     	 elif [ ${repository} = "thrift" ]; then
     	    
-    	    j6e_build_env_prepared
+    	    cd ../boost
+            ./bootstrap.sh --show-libraries
+            ./bootstrap.sh --prefix=${release_path}/${repository} --with-libraries=all
+            sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/appsdk\/toolchain\/arm-gnu-toolchain-12.2.rel1-x86_64-aarch64-none-linux-gnu\/bin\/aarch64-none-linux-gnu-gcc : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
+            
+            echo "alias asm_sources : "asm/make_arm64_aapcs_elf_gas.S" ;" >> ./libs/context/build/Jamfile.v2
+            j6e_build_env_prepared
+          ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared threading=multi variant=release --without-graph_parallel --without-mpi install -j16
     	    
     	    cd ../openssl
     	    j6e_build_env_prepared
@@ -800,14 +807,7 @@ function j6e_platform_build(){
     	  ./configure --prefix=${release_path}/libevent --enable-shared --enable-static=no --with-pic --host=aarch64-none-linux-gnu --with-openssl
     	   make -j4
     	   make install 
-    	 
-    	  cd ../boost
-          ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
-          sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/appsdk\/toolchain\/arm-gnu-toolchain-12.2.rel1-x86_64-aarch64-none-linux-gnu\/bin\/aarch64-none-linux-gnu-gcc : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
-            
-          echo "alias asm_sources : "asm/make_arm64_aapcs_elf_gas.S" ;" >> ./libs/context/build/Jamfile.v2
-          ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared threading=multi variant=release --without-graph_parallel --without-mpi install -j16
-           
+
            cd ../thrift
            sudo apt-get update
            sudo apt-get install -y bison flex byacc
