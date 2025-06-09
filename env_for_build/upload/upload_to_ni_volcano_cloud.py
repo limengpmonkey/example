@@ -7,7 +7,7 @@ import traceback
 BUCKET = os.environ.get('SIMU_BUCKET')
 if BUCKET is None:
     BUCKET = "hotwheels-simulation-prod"
-GIFT_URL_PRE = 'https://ads-mirror.tos-cn-beijing-selfdrive.ivolces.com/'
+GIFT_URL_PRE = 'https://ads-mirror.tos-cn-beijing-selfdrive.volces.com/'
 
 class MinioClient(object):
     def __init__(self, bucket_name=None):
