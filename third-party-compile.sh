@@ -21,7 +21,7 @@ Options:
     --lib                library repository name,such as glog, gtest, gflag, the default is all
     --version            repository build version number;
     --os                 build OS version, such as linux, android, android-r26, qnx ..., the default is linux
-    --soc                build soc version, such as horizon-j6, horizon-j3,...., the default is horizon-j6
+    --soc                build soc version, such as horizon-j6e, horizon-j3,...., the default is horizon-j6e
     "
 }
 
@@ -94,9 +94,12 @@ function download_tools_chain(){
         source ./prebuilt_QHS220/qnxsdp-env.sh
         #source ./qnx710/qnxsdp-env.sh
     
-    elif [ ${soc} = "horizon-j6" ]; then
+    elif [ ${soc} = "horizon-j6e" ]; then
     
-         echo "horizon-j6"
+        chmod a+x ${rootPath}/env_for_build/download_horizon-j6_sdk.sh
+        ${rootPath}/env_for_build/download_horizon-j6_sdk.sh
+        
+         
     
     elif [ ${soc} = "horizon-j3" ]; then
          echo "horizon-j3"
@@ -125,6 +128,30 @@ lib_build_env_prepared()
     export LD=$TOOLCHAIN/bin/ld
     export STRIP=$TOOLCHAIN/bin/llvm-strip
 
+}
+
+
+j6e_build_env_prepared()
+{
+    export J6E_TOOLCHAIN=/apollo/src/appsdk/toolchain/arm-gnu-toolchain-12.2.rel1-x86_64-aarch64-none-linux-gnu
+    export CC=${J6E_TOOLCHAIN}/bin/aarch64-none-linux-gnu-gcc
+    export CXX=${J6E_TOOLCHAIN}/bin/aarch64-none-linux-gnu-g++
+    export AR=${J6E_TOOLCHAIN}/bin/aarch64-none-linux-gnu-ar
+    export RANLIB=${J6E_TOOLCHAIN}/bin/aarch64-none-linux-gnu-ranlib
+    export LD=${J6E_TOOLCHAIN}/bin/aarch64-none-linux-gnu-ld
+    export STRIP=${J6E_TOOLCHAIN}/bin/aarch64-none-linux-gnu-strip
+    
+    export OS=linux
+    export TARGET=aarch64-linux-linux
+    export LDFLAGS="-ldl"
+    # export HOST=x86_64-linux-linux
+    export PATH=$PATH:${J6E_TOOLCHAIN}/bin
+    # export SYSROOT=${J6E_TOOLCHAIN}
+    # export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:${J6E_TOOLCHAIN}/aarch64-none-linux-gnu/libc:${J6E_TOOLCHAIN}/aarch64-none-linux-gnu:$LD_LIBRARY_PATH/aarch64-none-linux-gnu/lib
+    # CPPFLAGS="-I${J6E_TOOLCHAIN}/aarch64-none/-linux-gun/include/"
+    # LDFLAGS=$LDFLAGS:"-L${J6E_TOOLCHAIN}/lib/ -L${J6E_TOOLCHAIN}/lib64/"
+    export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:${J6E_TOOLCHAIN}/aarch64-none-linux-gnu/lib64:${J6E_TOOLCHAIN}/aarch64-none-linux-gnu/libc/lib:${J6E_TOOLCHAIN}/aarch64-none-linux-gnu/libc/lib64
+    cp ${J6E_TOOLCHAIN}/aarch64-none-linux-gnu/libc/lib/ld-linux-aarch64.so.1 /lib/ld-linux-aarch64.so.1
 }
 
 lib_build_env_free()
@@ -412,6 +439,418 @@ function android_platform_build(){
      echo "----------------build: $repository finished -----------------"
 }
 
+function j6e_platform_build(){
+        local repository=$1
+        download_tools_chain $OS $SOC
+        ARGUMENTS_INSTALL=""
+        echo "----------------begin to build: $repository -------- --------"
+
+        release_path=${rootPath}/src/output
+        rm -rf ${release_path}/${repository}
+        
+        cd ${rootPath}/src/${repository}
+        
+        # j6e build command
+        if [ ${repository} = "apriltag" ]; then
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+        elif [ ${repository} = "boost" ]; then
+            j6e_build_env_prepared
+            
+            ./bootstrap.sh --prefix=${release_path}/${repository} --with-libraries=all
+            sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/appsdk\/toolchain\/arm-gnu-toolchain-12.2.rel1-x86_64-aarch64-none-linux-gnu\/bin\/aarch64-none-linux-gnu-gcc : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
+            
+            echo "alias asm_sources : "asm/make_arm64_aapcs_elf_gas.S" ;" >> ./libs/context/build/Jamfile.v2
+            ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared threading=multi variant=release --without-graph_parallel --without-mpi install -j16
+        elif [ ${repository} = "cereal" ]; then
+            cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -DBUILD_TESTS=OFF -DSKIP_PERFORMANCE_COMPARISON=ON   
+         elif [ ${repository} = "eigen" ]; then
+           cd $(mkdir build && echo build)
+           # sudo apt-get update
+           # sudo apt-get install libsuitesparse-dev libsuperlu-dev -y
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+         elif [ ${repository} = "gflags" ]; then
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+        elif [ ${repository} = "glog" ]; then
+           cd ../gflags
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/gflags -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+           make -j4
+           make install
+           echo "building glog...."
+           cd ../../glog
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -Dgflags_DIR=${release_path}/gflags/lib/cmake/gflags -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+           
+        elif [ ${repository} = "ceres-solver" ]; then
+           cd ../gflags
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/gflags -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+           make -j4
+           make install
+           echo "building glog...."
+           cd ../../glog
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/glog -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -Dgflags_DIR=${release_path}/gflags/lib/cmake/gflags -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+           make -j4
+           make install
+           cd ../../eigen
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/eigen -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+           make -j4
+           make install
+           
+           cd ../../ceres-solver
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -Dglog_DIR=${release_path}/glog/lib/cmake/glog -DGLOG_INCLUDE_DIR=${release_path}/glog/include -DEigen3_DIR=${release_path}/eigen/share/eigen3/cmake/Eigen3Config.cmake -DGLOG_LIBRARY=${release_path}/glog/lib -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+         
+        elif [ ${repository} = "openssl" ]; then
+           j6e_build_env_prepared
+           ./config 
+           ./Configure linux-aarch64 shared --prefix=${release_path}/${repository}
+           # remove -m64 dependence
+           sed -i 's/CNF_CFLAGS=-pthread -m64 -Wa,--noexecstack/CNF_CFLAGS=-pthread -Wa,--noexecstack/g' Makefile
+           sed -i 's/CNF_CXXFLAGS=-std=c++11 -pthread -m64/CNF_CXXFLAGS=-std=c++11 -pthread/g' Makefile
+        
+        elif [ ${repository} = "curl" ]; then
+           j6e_build_env_prepared
+           cd ../openssl
+           ./config 
+           ./Configure linux-aarch64 shared --prefix=${release_path}/openssl
+           make -j8
+           make install
+           
+           cd ../curl
+           ./buildconf -fi
+           ./configure --prefix=${release_path}/${repository} --with-ssl=${release_path}/openssl --with-pic --enable-shared --enable-static=no --host=$TARGET --with-https
+           # not stable with download github 
+        elif [ ${repository} = "ethzasl_apriltag2" ]; then
+            sudo apt-get update
+            
+            sudo apt-get install ros-noetic-catkin-simple python3-empy python3-nose ros-noetic-cmake-modules -y
+            pip install empy
+            # pip3.10 install --upgrade pip
+            pip install catkin-pkg
+            #sudo apt-get lsb-release python3-lsb-y
+            #sudo ln -s /usr/bin/python3 /usr/bin/python
+            # dpkg -L python3-empty
+            cd ../catkin-0.8.9
+            cd $(mkdir BUILD && echo BUILD)
+            pwd
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/catkin -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCATKIN_ENABLE_TESTING=OFF -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+            make -j4
+            make install
+            cd ../../output/catkin
+            source setup.bash
+               
+            cd ../../catkin_simple-0.1.1
+            cd $(mkdir build && echo build)
+            pwd
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/catkin_simple -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -Dcatkin_DIR=${release_path}/catkin/share/catkin/cmake/catkinConfig.cmake -DCATKIN_ENABLE_TESTING=OFF
+            make -j4
+            make install
+            cd ../../output/catkin_simple
+            env.sh
+            
+            cd ../../cmake_modules-0.5.0
+            cd $(mkdir build && echo build)
+            pwd
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/cmake_modules -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -DCATKIN_ENABLE_TESTING=OFF
+            make -j4
+            make install
+            cd ../../output/cmake_modules
+            env.sh
+            
+            cd ../../eigen_catkin-master
+            cd $(mkdir build && echo build)
+            pwd
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/eigen_catkin -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -DCATKIN_ENABLE_TESTING=OFF -Dcatkin_simple_DIR=${release_path}/catkin_simple/share/catkin_simple/cmake -Wno-dev
+            make -j4
+            make install
+            # cd ../../output/cmake_modules
+            # env.sh
+            
+            cd ../../opencv3_catkin-master
+            cd $(mkdir build && echo build)
+            pwd
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/opencv3_catkin -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -DCATKIN_ENABLE_TESTING=OFF -Dcatkin_simple_DIR=${release_path}/catkin_simple/share/catkin_simple/cmake
+            make -j4
+            make install
+            
+            cd ../../ethzasl_apriltag2
+            cd $(mkdir build && echo build)
+            pwd
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCATKIN_ENABLE_TESTING=OFF -Dcatkin_simple_DIR=${release_path}/catkin_simple/share/catkin_simple/cmake -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -Dcmake_modules_DIR=${release_path}/cmake_modules/share/cmake_modules/cmake -Deigen_catkin_DIR=${release_path}/eigen_catkin/share/eigen_catkin/cmake -Dopencv3_catkin_DIR=${release_path}/opencv3_catkin/share/opencv3_catkin/cmake
+            
+       elif [ ${repository} = "FFmpeg" ]; then
+           j6e_build_env_prepared
+           cd ../x264-snapshot-20180730-2245-stable
+           ./configure --enable-shared --disable-static --prefix=${release_path}/x264 --host=$TARGET 
+           make -j4
+           make install
+           cd ../FFmpeg
+           ./configure --disable-static --enable-shared --prefix=${release_path}/${repository} --enable-libx264 --enable-gpl --extra-cflags="-I${rootPath}/src/x264-snapshot-20180730-2245-stable" --extra-ldflags="-L${rootPath}/src/x264-snapshot-20180730-2245-stable" --enable-small --extra-libs="-lpthread -lm" --enable-cross-compile --arch=arm64 --target-os=linux --cross-prefix=aarch64-none-linux-gnu-
+       elif [ ${repository} = "gtest" ]; then
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+           
+       elif [ ${repository} = "jsoncpp" ]; then
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -DJSONCPP_WITH_TESTS=OFF
+       
+       elif [ ${repository} = "libyuv" ]; then
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+       
+       elif [ ${repository} = "libzmq" ]; then
+           j6e_build_env_prepared
+           ./autogen.sh -fi
+           ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic --host=$TARGET --disable-Werror
+       
+       elif [ ${repository} = "log4cplus" ]; then
+           
+           mv ${rootPath}/src/catch/* ./catch
+           mv ${rootPath}/src/threadpool/* ./threadpool
+           
+           cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+        elif [ ${repository} = "lz4" ]; then
+            
+            ARGUMENTS_INSTALL="PREFIX=${release_path}/${repository}"
+        
+        elif [ ${repository} = "zlib" ]; then
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+             
+         elif [ ${repository} = "mozjpeg" ]; then
+            cd ../zlib
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/zlib -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+            make -j4
+            make install
+            
+            cd ../../libpng
+            cd $(mkdir build && echo build)
+            export CFLAGS="-I${release_path}/zlib/include"
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/libpng -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -DZLIB_LIBRARY=${release_path}/zlib/lib/libz.so
+            make -j4
+            make install
+            
+            cd ../../mozjpeg
+            cd $(mkdir build && echo build)            
+            export CMAKE_LIBRARY_PATH=${release_path}/libpng/lib:$CMAKE_LIBRARY_PATH
+            export CMAKE_INCLUDE_PATH=${release_path}/libpng/include:$CMAKE_INCLUDE_PATH
+
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -DZLIB_LIBRARY=${release_path}/zlib/lib/libz.so -DZLIB_INCLUDE_DIR=${release_path}/zlib/include -DPNG_LIBRARY=${release_path}/libpng/lib/libpng.so -DPNG_PNG_INCLUDE_DIR=${release_path}/libpng/include/libpng16 -DZLIB_ROOT=${release_path}/zlib -DPNG_ROOT=${release_path}/libpng -Wno-dev
+         elif [ ${repository} = "nanopb" ]; then
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+         
+         elif [ ${repository} = "osqp" ]; then
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+          
+         elif [ ${repository} = "protobuf" ]; then
+             j6e_build_env_prepared
+             ./autogen.sh
+             ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic --host=$TARGET 
+         elif [ ${repository} = "qpOASES" ]; then
+             cd $(mkdir build && echo build)
+             export CFLAGS="-fPIC"
+             export CXXFLAGS="-fPIC"
+             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+         elif [ ${repository} = "sqlite" ]; then
+             j6e_build_env_prepared
+             cd ../tcl8.6.0/unix
+             export tcl_cv_strtod_buggy=1
+             export ac_cv_func_strtod=yes
+
+             ./configure --prefix=${release_path}/tcl --enable-shared --with-pic --host=aarch64-none-linux-gnu --disable-symbols CFLAGS="-fPIC" 
+             make -j4 
+             make install
+             cd ../../sqlite
+            ./configure --prefix=${release_path}/${repository} --enable-shared --with-pic --host=aarch64-none-linux-gnu 
+            
+          elif [ ${repository} = "vsomeip" ]; then
+             j6e_build_env_prepared
+            # export LDFLAGS="-Wl,--dynamic-linker=/apollo/src/arm-gnu-toolchain-12.2.rel1-x86_64-aarch64-none-linux-gnu/aarch64-none-linux-gnu/libc/lib/ld-linux-aarch64.so.1"
+             cd ../boost
+            ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
+            sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/appsdk\/toolchain\/arm-gnu-toolchain-12.2.rel1-x86_64-aarch64-none-linux-gnu\/bin\/aarch64-none-linux-gnu-gcc : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
+            
+            echo "alias asm_sources : "asm/make_arm64_aapcs_elf_gas.S" ;" >> ./libs/context/build/Jamfile.v2
+            ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared threading=multi variant=release --without-graph_parallel --without-mpi install -j16
+            
+            cd ../vsomeip
+            cd $(mkdir build && echo build)
+            
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBOOST_ROOT=${release_path}/boost -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake  -DCMAKE_CXX_FLAGS="-Wno-stringop-overflow"
+            #-DCMAKE_CXX_FLAGS="-Wno-error=stringop-overflow"
+            
+         elif [ ${repository} = "x264" ]; then
+             j6e_build_env_prepared
+            ./configure --prefix=${release_path}/${repository} --enable-pic --enable-shared --host=aarch64-none-linux-gnu 
+            
+            
+         elif [ ${repository} = "x265" ]; then
+            cd source
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -Wno-dev -DENABLE_STATIC=OFF -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake 
+            
+                        
+          elif [ ${repository} = "yaml-cpp" ]; then
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DYAML_BUILD_SHARED_LIBS=ON  -DBUILD_SHARED_LIBS=ON -DYAML_CPP_BUILD_TESTS=OFF -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake 
+          
+          elif [ ${repository} = "zlib" ]; then
+             j6e_build_env_prepared
+             ./configure --prefix=${release_path}/${repository} --host=aarch64-none-linux-gnu
+         
+         elif [ ${repository} = "abseil-cpp" ]; then
+             cd $(mkdir build && echo build)
+             sed -i '43i#include <limits>' ../absl/synchronization/internal/graphcycles.cc 
+             sed -i '44i#include <cstdint>' ../absl/synchronization/internal/graphcycles.cc
+             sed -i 's/size_t stack_size = (std::max(SIGSTKSZ, 65536) + page_mask) & ~page_mask;/size_t stack_size = (std::max(static_cast<int>(SIGSTKSZ), 65536) + page_mask) \& ~page_mask;/g' ../absl/debugging/failure_signal_handler.cc
+             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=False -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -DCMAKE_CXX_STANDARD=11 -DCMAKE_CXX_STANDARD_REQUIRED=ON
+             
+          elif [ ${repository} = "ADOL-C" ]; then
+    	    cd ../ColPack
+    	    j6e_build_env_prepared
+    	    autoreconf -vif
+           ./configure --prefix=${release_path}/ColPack --enable-shared=yes --host=aarch64-none-linux-gnu 
+            make -j4
+            make install
+            
+            cd ../${repository}
+            ./configure ac_cv_func_malloc_0_nonnull=yes ac_cv_func_realloc_0_nonnull=yes --prefix=${release_path}/${repository} --with-colpack=${release_path}/ColPack --enable-shared=yes --with-pic --host=aarch64-none-linux-gnu 
+          
+          elif [ ${repository} = "benchmark" ]; then
+            cd $(mkdir build && echo build)
+            sed -i '5i#include <limits>' /apollo/src/benchmark/src/benchmark_register.h
+
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DGOOGLETEST_PATH=${rootPath}/src/gtest -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake 
+          
+          elif [ ${repository} = "civetweb" ]; then
+            cd $(mkdir BUILD && echo BUILD)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCIVETWEB_BUILD_TESTING=OFF -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake 
+            
+          elif [ ${repository} = "CLI11" ]; then
+            cd $(mkdir BUILD && echo BUILD)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake 
+            
+          elif [ ${repository} = "Fast-CDR" ]; then
+             cd $(mkdir BUILD && echo BUILD)
+             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake 
+         elif [ ${repository} = "fmt" ]; then
+             cd $(mkdir BUILD && echo BUILD)
+             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake 
+         elif [ ${repository} = "gperftools" ]; then
+    	    
+    	    j6e_build_env_prepared
+    	    ./autogen.sh
+    	    ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic --host=aarch64-none-linux-gnu
+    	  
+    	  elif [ ${repository} = "libevent" ]; then
+    	  
+    	    cd ../openssl
+    	    j6e_build_env_prepared
+           ./config 
+           ./Configure linux-aarch64 shared --prefix=${release_path}/openssl
+           # remove -m64 dependence
+           sed -i 's/CNF_CFLAGS=-pthread -m64 -Wa,--noexecstack/CNF_CFLAGS=-pthread -Wa,--noexecstack/g' Makefile
+           sed -i 's/CNF_CXXFLAGS=-std=c++11 -pthread -m64/CNF_CXXFLAGS=-std=c++11 -pthread/g' Makefile
+           make -j4
+           make install       
+    	    
+    	    cd ../libevent
+    	    ./autogen.sh -ivf
+    	    export CFLAGS="-I/apollo/src/output/openssl/include"
+            export LDFLAGS="-L/apollo/src/output/openssl/lib"
+
+    	    ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic --host=aarch64-none-linux-gnu --with-openssl
+    	    
+         elif [ ${repository} = "ncurses" ]; then
+    	    
+    	    j6e_build_env_prepared
+    	    ./configure --prefix=${release_path}/${repository} --with-shared --with-pic --host=aarch64-none-linux-gnu --disable-stripping
+    	    
+    	
+    	 elif [ ${repository} = "thrift" ]; then
+    	    
+    	    j6e_build_env_prepared
+    	    
+    	    cd ../openssl
+    	    j6e_build_env_prepared
+           ./config 
+           ./Configure linux-aarch64 shared --prefix=${release_path}/openssl
+           # remove -m64 dependence
+           sed -i 's/CNF_CFLAGS=-pthread -m64 -Wa,--noexecstack/CNF_CFLAGS=-pthread -Wa,--noexecstack/g' Makefile
+           sed -i 's/CNF_CXXFLAGS=-std=c++11 -pthread -m64/CNF_CXXFLAGS=-std=c++11 -pthread/g' Makefile
+           make -j4
+           make install
+           
+           
+           cd ../libevent
+    	    ./autogen.sh -ivf
+    	   export CFLAGS="-I/apollo/src/output/openssl/include"
+           export LDFLAGS="-L/apollo/src/output/openssl/lib"
+
+    	  ./configure --prefix=${release_path}/libevent --enable-shared --enable-static=no --with-pic --host=aarch64-none-linux-gnu --with-openssl
+    	   make -j4
+    	   make install 
+    	 
+    	  cd ../boost
+          ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
+          sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/appsdk\/toolchain\/arm-gnu-toolchain-12.2.rel1-x86_64-aarch64-none-linux-gnu\/bin\/aarch64-none-linux-gnu-gcc : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
+            
+          echo "alias asm_sources : "asm/make_arm64_aapcs_elf_gas.S" ;" >> ./libs/context/build/Jamfile.v2
+          ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared threading=multi variant=release --without-graph_parallel --without-mpi install -j16
+           
+           cd ../thrift
+           sudo apt-get update
+           sudo apt-get install -y bison flex byacc
+    	    ./bootstrap.sh
+    	    # ./configure --prefix=${release_path}/${repository} --enable-shared --with-pic --host=aarch64-none-linux-gnu
+    	    ./configure --prefix=${release_path}/${repository} --with-openssl=${release_path}/openssl --with-libevent=${release_path}/libevent --with-boost=${release_path}/boost --with-cpp=yes --with-nodejs=no --with-python=no --with-py3=no  --enable-tests=no --enable-shared --enable-static=no --with-pi --host=aarch64-none-linux-gnu
+    	  
+    	 elif [ ${repository} = "tinyxml2" ]; then
+            cd $(mkdir build && echo build)
+
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DYAML_BUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake 
+          
+         elif [ ${repository} = "uuid" ]; then
+             j6e_build_env_prepared
+             sudo apt-get update
+             sudo apt install autoconf automake libtool
+             sudo ln -s /usr/bin/aclocal /usr/bin/aclocal-1.13
+             sudo ln -s /usr/bin/automake /usr/bin/automake-1.13
+             autoscan
+             aclocal
+             autoconf
+             automake --add-missing
+             sleep 2s
+             export CFLAGS='-Wno-implicit-function-declaration'
+            ./configure --prefix=${release_path}/${repository} --host=aarch64-none-linux-gnu --enable-shared=yes --build x86_64-linux-gnu
+            
+         elif [ ${repository} = "json" ]; then
+            cd $(mkdir build && echo build)
+
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -DJSON_BuildTests=OFF
+          
+        else
+           echo "test"
+      fi
+      
+      make -j4
+      make install $ARGUMENTS_INSTALL
+      # lib_build_env_free ${repository}
+
+     echo "----------------build: $repository finished -----------------"
+}
+
+
 function qnx_platform_build(){
         local repository=$1
         download_tools_chain $OS $SOC
@@ -672,6 +1111,51 @@ function upload_cloud(){
     
 }
 
+function package_rule()
+{
+    echo "----------------package checking...-----------------------" 
+    rm -rf ./lib/cmake
+    rm -rf ./lib64/cmake
+    rm -rf ./lib/pkgconfig
+    rm -rf ./lib64/pkgconfig
+    
+    if [ $1 != "nanopb" ] && [ $1 != "qpOASES" ]; then
+        rm -rf ./lib/*.a
+        rm -rf ./lib64/*.a
+    fi
+    rm -rf share
+    
+    #include handle
+    target_dir="include"
+
+    shopt -s dotglob
+    items=("$target_dir"/*)
+    shopt -u dotglob
+
+    folders=()
+    files=()
+    for item in "${items[@]}"; do
+        [ "$item" == "$target_dir/*" ] && continue  # empety
+        [ -d "$item" ] && folders+=("$item") || files+=("$item")
+    done
+
+    # only one folder
+    if [ ${#folders[@]} -eq 1 ] && [ ${#files[@]} -eq 0 ]; then
+        folder_name=$(basename "${folders[0]}")
+        if [ "$folder_name" != "$1" ] && [ "$1" != "protobuf" ]; then
+            mkdir -p "$target_dir/$1"
+            mv "${folders[0]}" "$target_dir/$1/"
+        fi
+     # multi files and directory
+    elif [ ${#folders[@]} -gt 1 ] || [ ${#files[@]} -gt 0 ]; then
+        mkdir -p "$target_dir/$1"
+        [ ${#folders[@]} -gt 0 ] && mv "${folders[@]}" "$target_dir/$1/" 2>/dev/null
+        [ ${#files[@]} -gt 0 ] && mv "${files[@]}" "$target_dir/$1/" 2>/dev/null
+    else
+       echo ""
+    fi
+}
+
 function platform_package(){
     # new_str=$(echo $str | tr '/' '-')
     if [[ $VERSION == *\/* ]]; then
@@ -680,15 +1164,22 @@ function platform_package(){
     fi    
      
      time=$(date "+%Y.%m%d.%H%M%S")
-     tar_name=$1_${OS}_${VERSION}_${time}.tar.gz
+     if [[ $SOC == "horizon-j6e" ]]; then
+         tar_name=$1_${SOC}_${VERSION}_${time}.tar.gz
+     else
+         tar_name=$1_${OS}_${VERSION}_${time}.tar.gz
+     fi
      cd ${rootPath}/src/output
      rm -rf $tar_name
      cd $1
+     package_rule $1
      
      echo "----------------package name:$tar_name-----------------------"
      tar -cvzf ${rootPath}/src/output/$tar_name *
+     sha256value=$(sha256sum ${rootPath}/src/output/$tar_name | awk '{print $1}')
      cd ..
-     # upload_cloud $1 ${tar_name}
+     upload_cloud $1 ${tar_name}
+     echo "shar256sum value: $sha256value"
 
      cd ${rootPath}
      
@@ -699,22 +1190,20 @@ function lib_build(){
     local repository_name=$1
     
     cd src
+    mkdir -p output
     if [[ $OS =~ android|android-r26 ]]; then
-        mkdir -p output
         android_platform_build $repository_name
         platform_package $repository_name
       
     elif [[ $OS =~ qnx ]]; then
-        mkdir -p output
         qnx_platform_build $repository_name
         platform_package $repository_name
     
-    elif [[ $SOC =~ horizon-j3|horizon-j6 ]]; then
-    
-         echo "horizon_platform build"
+    elif [[ $SOC =~ horizon-j3|horizon-j6e ]]; then
+       j6e_platform_build $repository_name
+       platform_package $repository_name
     
     else
-       mkdir -p output
        linux_platform_build $repository_name
        platform_package $repository_name
     fi

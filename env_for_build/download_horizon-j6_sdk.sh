@@ -3,12 +3,12 @@
 horizion_version="arm-gnu-toolchain-12.2.rel1-x86_64-aarch64-none-linux-gnu"
 
 rootpath=$(
-    cd $(dirname $0)/../../
+    # cd $(dirname $0)/../../
     pwd
 )
 echo "rootpath: $rootpath"
 
-basepath=$rootpath/toolchain/horizon/j6e/appsdk
+basepath=$rootpath/appsdk
 
 if [ -d ${basepath}/toolchain/${horizion_version} ];then
     echo ${horizion_version} "already exists"
@@ -20,7 +20,7 @@ cd $basepath
 filename="AppSDK.tar.gz"
 
 if [ ! -f $filename ]; then
-    wget "https://s3-davinci-inter.didistatic.com/houyi-mirrors/horizon/j6e/AppSDK.tar.gz"
+    wget "http://inspurobject.navinfo.com:8009/houyi-mirrors/horizon/j6e/AppSDK.tar.gz" > /dev/null 2>&1       
 fi
 
 tar -zxvf ${filename} || (echo "Download $filename failed, exit" && rm -rf "AppSDK.*" && exit 1)

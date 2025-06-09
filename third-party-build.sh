@@ -3,7 +3,6 @@
 #set -x
 set -o pipefail
 
-#thirdParty_intranet_URL="git@codehub.devcloud.cn-north-4.huaweicloud.com:2e2c25f56396439aa2cf8a8d7e68f2c7/ThirdParty/"
 thirdParty_intranet_URL="git@codehub.devcloud.cn-north-4.huaweicloud.com:2e2c25f56396439aa2cf8a8d7e68f2c7/ThirdParty/3rdSource/"
 testURL="https://devcloud.cn-north-4.huaweicloud.com"
 
@@ -34,7 +33,7 @@ Options:
     --lib                library repository name,such as glog, gtest, gflag, default is N
     --version            repository build version number;
     --os                 build OS version, such as linux, android, android-r26, qnx ..., the default is N
-    --soc                build soc version, such as horizon-j6, horizon-j3,8155,8255...., the default is N
+    --soc                build soc version, such as horizon-j6e, horizon-j3,8155,8255...., the default is N
     "
 }
 
@@ -68,8 +67,8 @@ while true; do
      --soc)
         shift;
         SOC=$1
-        [[ ! $SOC =~ horizon-j3|horizon-j6|8155|8255|x86_64 ]] && {
-            echo "soc value must be: horiizon-j3, horizon-j6,x86_64"
+        [[ ! $SOC =~ horizon-j3|horizon-j6e|8155|8255|x86_64 ]] && {
+            echo "soc value must be: horiizon-j3, horizon-j6e,x86_64"
             exit 1
         }
         ;;
@@ -198,6 +197,13 @@ function lib_get(){
             fi
         git clone ${thirdParty_intranet_URL}openssl.git -b openssl-3.4.0
      
+     elif [[ ${repository_name} == "libevent" ]]; then
+    
+        if [ -d "openssl" ];then
+                rm -rf openssl
+            fi
+        git clone ${thirdParty_intranet_URL}openssl.git -b openssl-3.4.0
+     
       elif [[ ${repository_name} == "benchmark" ]]; then
     
         if [ -d "gtest" ];then
@@ -245,6 +251,28 @@ function lib_get(){
             mv Catch2-* ./catch
             wget https://ads-mirror.tos-cn-beijing-selfdrive.volces.com/thirdparty_components_dependence/log4cplus/threadpool.zip
             unzip -j threadpool.zip -d threadpool
+            
+       elif [[ ${repository_name} == "ethzasl_apriltag2" ]]; then
+            
+            wget https://ads-mirror.tos-cn-beijing-selfdrive.volces.com/thirdparty_components_dependence/ethzasl_apriltag2/catkin/0.8.9.zip
+            unzip 0.8.9.zip
+            rm -rf 0.8.9.zip
+            
+            wget https://ads-mirror.tos-cn-beijing-selfdrive.volces.com/thirdparty_components_dependence/ethzasl_apriltag2/catkin_simple/0.1.1.zip
+            unzip 0.1.1.zip
+            rm -rf 0.1.1.zip
+            
+            wget https://ads-mirror.tos-cn-beijing-selfdrive.volces.com/thirdparty_components_dependence/ethzasl_apriltag2/cmake_modules/0.5.0.zip
+            unzip 0.5.0.zip
+            rm -rf 0.5.0.zip
+            
+            wget https://ads-mirror.tos-cn-beijing-selfdrive.volces.com/thirdparty_components_dependence/ethzasl_apriltag2/eigen_cakin/master.zip
+            unzip master.zip
+            rm -rf master.zip
+            
+            wget https://ads-mirror.tos-cn-beijing-selfdrive.volces.com/thirdparty_components_dependence/ethzasl_apriltag2/opencv3_catkin/master.zip
+            unzip master.zip
+            rm -rf master.zip
       
       elif [[ ${repository_name} == "vsomeip" ]]; then
 
@@ -252,6 +280,52 @@ function lib_get(){
                 rm -rf boost 
             fi
             git clone ${thirdParty_intranet_URL}boost.git -b boost-1.74.0
+       
+       elif [[ ${repository_name} == "cereal" ]]; then
+
+            if [ -d "boost" ];then
+                rm -rf boost 
+            fi
+          git clone ${thirdParty_intranet_URL}boost.git -b boost-1.74.0
+          
+       elif [[ ${repository_name} == "thrift" ]]; then
+
+            if [ -d "boost" ];then
+                rm -rf boost 
+            fi
+          git clone ${thirdParty_intranet_URL}boost.git -b boost-1.74.0
+          
+           if [ -d "openssl" ];then
+                rm -rf openssl
+            fi
+        git clone ${thirdParty_intranet_URL}openssl.git -b openssl-3.4.0
+        
+        if [ -d "libevent" ];then
+                rm -rf libevent
+            fi
+        git clone ${thirdParty_intranet_URL}libevent.git -b release-2.1.12-stable
+       
+       elif [[ ${repository_name} == "mozjpeg" ]]; then
+
+            if [ -d "zlib" ];then
+                rm -rf zlib 
+            fi
+            git clone ${thirdParty_intranet_URL}zlib.git -b v1.2.12
+            
+            if [ -d "libpng" ];then
+                rm -rf libpng 
+            fi
+            git clone ${thirdParty_intranet_URL}libpng.git -b v1.6.46
+        
+        elif [[ ${repository_name} == "sqlite" ]]; then
+
+            if [ -d "tcl8.6.0" ];then
+                rm -rf tcl8.6.0 
+            fi
+            wget https://ads-mirror.tos-cn-beijing-selfdrive.volces.com/thirdparty_components_dependence/sqlite/tcl8.6.0-src.tar.gz
+            tar -xvf tcl8.6.0-src.tar.gz
+            rm -rf tcl8.6.0-src.tar.gz
+       
             
       elif [[ ${repository_name} == "PROJ" ]]; then
             if [ -d "sqlite" ];then
@@ -290,6 +364,7 @@ function docker_environment_prepared(){
     local version=$4
 
     Ares_DOCKER_IMAGE="registry.navinfo.com/houyi-dev/auto:v5.8"
+    # Ares_DOCKER_IMAGE="apolloauto/apollo:dev-x86_64-18.04-20210517_1712" ethzasl_apriltag2 depend
     BUILD_CMD="cd /apollo && ls && bash ./third-party-compile.sh --lib $lib_name --os $os --soc $soc --version $version"
 
     docker run --rm \
@@ -304,7 +379,7 @@ function docker_environment_prepared(){
 
 if [[ $lib == "all" && $OS != "N" && $SOC != "N" && $VERSION == "N" ]]; then
 
-    if [[ $SOC =~ horizon-j3|horizon-j6 ]]; then
+    if [[ $SOC =~ horizon-j3|horizon-j6e ]]; then
         propertyOption=$SOC
     else 
         propertyOption=$OS
@@ -332,7 +407,7 @@ if [[ $lib == "all" && $OS != "N" && $SOC != "N" && $VERSION == "N" ]]; then
 else 
 
     lib_get $lib $VERSION
-    docker_environment_prepared $lib $OS $SOC $VERSION    
-    # bash ./third-party-compile.sh --lib $lib --os $OS --soc $SOC --version $VERSION
+    # docker_environment_prepared $lib $OS $SOC $VERSION    
+    bash ./third-party-compile.sh --lib $lib --os $OS --soc $SOC --version $VERSION
 fi
 pwd
