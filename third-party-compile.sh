@@ -1114,12 +1114,19 @@ function upload_cloud(){
 function package_rule()
 {
     echo "----------------package checking...-----------------------" 
+    
+    local repo_name=$1
+    
     rm -rf ./lib/cmake
     rm -rf ./lib64/cmake
     rm -rf ./lib/pkgconfig
     rm -rf ./lib64/pkgconfig
     
-    if [ $1 != "nanopb" ] && [ $1 != "qpOASES" ]; then
+    if [ ${repo_name} == "FFmpeg" ]; then
+        repo_name="ffmpeg"
+    fi
+    
+    if [ ${repo_name} != "nanopb" ] && [ ${repo_name} != "qpOASES" ]; then
         rm -rf ./lib/*.a
         rm -rf ./lib64/*.a
     fi
@@ -1142,15 +1149,15 @@ function package_rule()
     # only one folder
     if [ ${#folders[@]} -eq 1 ] && [ ${#files[@]} -eq 0 ]; then
         folder_name=$(basename "${folders[0]}")
-        if [ "$folder_name" != "$1" ] && [ "$1" != "protobuf" ]; then
-            mkdir -p "$target_dir/$1"
-            mv "${folders[0]}" "$target_dir/$1/"
+        if [ "$folder_name" != "${repo_name}" ] && [ "${repo_name}" != "protobuf" ]; then
+            mkdir -p "$target_dir/${repo_name}"
+            mv "${folders[0]}" "$target_dir/${repo_name}/"
         fi
      # multi files and directory
     elif [ ${#folders[@]} -gt 1 ] || [ ${#files[@]} -gt 0 ]; then
-        mkdir -p "$target_dir/$1"
-        [ ${#folders[@]} -gt 0 ] && mv "${folders[@]}" "$target_dir/$1/" 2>/dev/null
-        [ ${#files[@]} -gt 0 ] && mv "${files[@]}" "$target_dir/$1/" 2>/dev/null
+        mkdir -p "$target_dir/${repo_name}"
+        [ ${#folders[@]} -gt 0 ] && mv "${folders[@]}" "$target_dir/${repo_name}/" 2>/dev/null
+        [ ${#files[@]} -gt 0 ] && mv "${files[@]}" "$target_dir/${repo_name}/" 2>/dev/null
     else
        echo ""
     fi
