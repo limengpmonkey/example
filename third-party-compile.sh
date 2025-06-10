@@ -837,7 +837,7 @@ function j6e_platform_build(){
          elif [ ${repository} = "json" ]; then
             cd $(mkdir build && echo build)
 
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -DJSON_BuildTests=OFF
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -DJSON_BuildTests=OFF -DJSON_MultipleHeaders=ON
           
         else
            echo "test"
