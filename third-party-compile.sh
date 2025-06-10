@@ -312,7 +312,7 @@ function android_platform_build(){
     	    cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DOPENCV_EXTRA_MODULES_PATH=../../opencv_contrib/modules -DBUILD_SHARED_LIBS=ON -DBUILD_ANDROID_PROJECTS=OFF -DENABLE_CXX11=ON -DBUILD_TESTS=OFF -DBUILD_PERF_TESTS=OFF -DOPENCV_GENERATE_PKGCONFIG=ON -DBUILD_opencv_python3=OFF
     	    
     	#ADOL-C
-    	elif [ ${repository} = "ADOL-C" ]; then
+    	elif [ ${repository} = "adolc" ]; then
     	    lib_build_env_prepared $NDK_Path
     	    cd ../ColPack
     	    autoreconf -vif
@@ -715,7 +715,7 @@ function j6e_platform_build(){
              sed -i 's/size_t stack_size = (std::max(SIGSTKSZ, 65536) + page_mask) & ~page_mask;/size_t stack_size = (std::max(static_cast<int>(SIGSTKSZ), 65536) + page_mask) \& ~page_mask;/g' ../absl/debugging/failure_signal_handler.cc
              cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=False -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -DCMAKE_CXX_STANDARD=11 -DCMAKE_CXX_STANDARD_REQUIRED=ON
              
-          elif [ ${repository} = "ADOL-C" ]; then
+          elif [ ${repository} = "adolc" ]; then
     	    cd ../ColPack
     	    j6e_build_env_prepared
     	    autoreconf -vif
@@ -781,7 +781,7 @@ function j6e_platform_build(){
     	    
     	    cd ../boost
             ./bootstrap.sh --show-libraries
-            ./bootstrap.sh --prefix=${release_path}/${repository} --with-libraries=all
+            ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
             sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/appsdk\/toolchain\/arm-gnu-toolchain-12.2.rel1-x86_64-aarch64-none-linux-gnu\/bin\/aarch64-none-linux-gnu-gcc : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
             
             echo "alias asm_sources : "asm/make_arm64_aapcs_elf_gas.S" ;" >> ./libs/context/build/Jamfile.v2
@@ -810,7 +810,7 @@ function j6e_platform_build(){
 
            cd ../thrift
            sudo apt-get update
-           sudo apt-get install -y bison flex byacc
+           sudo apt-get install -y bison flex byacc build-essential
     	    ./bootstrap.sh
     	    # ./configure --prefix=${release_path}/${repository} --enable-shared --with-pic --host=aarch64-none-linux-gnu
     	    ./configure --prefix=${release_path}/${repository} --with-openssl=${release_path}/openssl --with-libevent=${release_path}/libevent --with-boost=${release_path}/boost --with-cpp=yes --with-nodejs=no --with-python=no --with-py3=no  --enable-tests=no --enable-shared --enable-static=no --with-pi --host=aarch64-none-linux-gnu
@@ -1057,7 +1057,7 @@ function linux_platform_build(){
              cd $(mkdir build && echo build)
              cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=False
              
-          elif [ ${repository} = "ADOL-C" ]; then
+          elif [ ${repository} = "adolc" ]; then
     	    cd ../ColPack
     	    autoreconf -vif
            ./configure --prefix=${release_path}/ColPack --enable-shared=yes
