@@ -67,7 +67,7 @@ while true; do
      --soc)
         shift;
         SOC=$1
-        [[ ! $SOC =~ horizon-j3|horizon-j6e|8155|8255|x86_64 ]] && {
+        [[ ! $SOC =~ horizon-j3|horizon-j6e|8155|8255|x86_64|8620 ]] && {
             echo "soc value must be: horiizon-j3, horizon-j6e,x86_64"
             exit 1
         }
