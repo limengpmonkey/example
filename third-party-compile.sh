@@ -164,7 +164,7 @@ sa8620_build_env_prepared()
    unset LD_LIBRARY_PATH
    source /apollo/src/sdk/environment-setup-aarch64-oe-linux
    
-   export TARGET=aarch64-linux-gnu
+   export TARGET=aarch64-oe-linux
     
     if [ $1 = "openssl" ]; then
     
@@ -1130,11 +1130,11 @@ function sa8620_platform_build(){
              export tcl_cv_strtod_buggy=1
              export ac_cv_func_strtod=yes
 
-             ./configure --prefix=${release_path}/tcl --enable-shared --with-pic --host=aarch64-none-linux-gnu --disable-symbols CFLAGS="-fPIC" 
+             ./configure --prefix=${release_path}/tcl --enable-shared --with-pic --host=$TARGET --disable-symbols CFLAGS="-fPIC" 
              make -j4 
              make install
              cd ../../sqlite
-            ./configure --prefix=${release_path}/${repository} --enable-shared --with-pic --host=aarch64-none-linux-gnu 
+            ./configure --prefix=${release_path}/${repository} --enable-shared --with-pic --host=$TARGET 
             
           elif [ ${repository} = "vsomeip" ]; then
             cd ../boost
@@ -1165,7 +1165,8 @@ function sa8620_platform_build(){
             
          elif [ ${repository} = "x264" ]; then
              sa8620_build_env_prepared x264
-            ./configure --prefix=${release_path}/${repository} --enable-pic --enable-shared --host=aarch64-none-linux-gnu 
+             export AS=$CC
+            ./configure --prefix=${release_path}/${repository} --enable-pic --enable-shared --host=$TARGET 
             
             
          elif [ ${repository} = "x265" ]; then
@@ -1192,12 +1193,12 @@ function sa8620_platform_build(){
     	    cd ../ColPack
     	    sa8620_build_env_prepared adolc
     	    autoreconf -vif
-           ./configure --prefix=${release_path}/ColPack --enable-shared=yes --host=aarch64-none-linux-gnu 
+           ./configure --prefix=${release_path}/ColPack --enable-shared=yes --host=$TARGET
             make -j4
             make install
             
             cd ../${repository}
-            ./configure ac_cv_func_malloc_0_nonnull=yes ac_cv_func_realloc_0_nonnull=yes --prefix=${release_path}/${repository} --with-colpack=${release_path}/ColPack --enable-shared=yes --with-pic --host=aarch64-none-linux-gnu 
+            ./configure ac_cv_func_malloc_0_nonnull=yes ac_cv_func_realloc_0_nonnull=yes --prefix=${release_path}/${repository} --with-colpack=${release_path}/ColPack --enable-shared=yes --with-pic --host=$TARGET 
           
           elif [ ${repository} = "benchmark" ]; then
             sa8620_build_env_prepared benchmark
@@ -1228,7 +1229,7 @@ function sa8620_platform_build(){
     	    
     	    sa8620_build_env_prepared gperftools
     	    ./autogen.sh
-    	    ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic --host=aarch64-none-linux-gnu
+    	    ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic --host=$TARGET
     	  
     	  elif [ ${repository} = "libevent" ]; then
     	  
@@ -1247,12 +1248,12 @@ function sa8620_platform_build(){
     	    export CFLAGS="-I/apollo/src/output/openssl/include"
             export LDFLAGS="-L/apollo/src/output/openssl/lib"
 
-    	    ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic --host=aarch64-none-linux-gnu --with-openssl
+    	    ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic --host=$TARGET --with-openssl
     	    
          elif [ ${repository} = "ncurses" ]; then
     	    
     	    sa8620_build_env_prepared ncurses
-    	    ./configure --prefix=${release_path}/${repository} --with-shared --with-pic --host=aarch64-none-linux-gnu --disable-stripping
+    	    ./configure --prefix=${release_path}/${repository} --with-shared --with-pic --host=$TARGET --disable-stripping
     	    
     	
     	 elif [ ${repository} = "thrift" ]; then
@@ -1282,7 +1283,7 @@ function sa8620_platform_build(){
     	   export CFLAGS="-I/apollo/src/output/openssl/include"
            export LDFLAGS="-L/apollo/src/output/openssl/lib"
 
-    	  ./configure --prefix=${release_path}/libevent --enable-shared --enable-static=no --with-pic --host=aarch64-none-linux-gnu --with-openssl
+    	  ./configure --prefix=${release_path}/libevent --enable-shared --enable-static=no --with-pic --host=$TARGET --with-openssl
     	   make -j4
     	   make install 
 
@@ -1291,7 +1292,7 @@ function sa8620_platform_build(){
            sudo apt-get install -y bison flex byacc build-essential
     	    ./bootstrap.sh
     	    # ./configure --prefix=${release_path}/${repository} --enable-shared --with-pic --host=aarch64-none-linux-gnu
-    	    ./configure --prefix=${release_path}/${repository} --with-openssl=${release_path}/openssl --with-libevent=${release_path}/libevent --with-boost=${release_path}/boost --with-cpp=yes --with-nodejs=no --with-python=no --with-py3=no  --enable-tests=no --enable-shared --enable-static=no --with-pi --host=aarch64-none-linux-gnu
+    	    ./configure --prefix=${release_path}/${repository} --with-openssl=${release_path}/openssl --with-libevent=${release_path}/libevent --with-boost=${release_path}/boost --with-cpp=yes --with-nodejs=no --with-python=no --with-py3=no  --enable-tests=no --enable-shared --enable-static=no --with-pi --host=$TARGET
     	  
     	 elif [ ${repository} = "tinyxml2" ]; then
             cd $(mkdir build && echo build)
@@ -1310,7 +1311,7 @@ function sa8620_platform_build(){
              automake --add-missing
              sleep 2s
              export CFLAGS='-Wno-implicit-function-declaration'
-            ./configure --prefix=${release_path}/${repository} --host=aarch64-none-linux-gnu --enable-shared=yes --build x86_64-linux-gnu
+            ./configure --prefix=${release_path}/${repository} --host=$TARGET --enable-shared=yes --build x86_64-linux-gnu
             
          elif [ ${repository} = "json" ]; then
             cd $(mkdir build && echo build)
