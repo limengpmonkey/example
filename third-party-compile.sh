@@ -1626,7 +1626,7 @@ function platform_package(){
     fi    
      
      time=$(date "+%Y.%m%d.%H%M%S")
-     if [[ $SOC == "horizon-j6e" ]]; then
+     if [[ $SOC != "linux" ]]; then
          tar_name=$1_${SOC}_${VERSION}_${time}.tar.gz
      else
          tar_name=$1_${OS}_${VERSION}_${time}.tar.gz
