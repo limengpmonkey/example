@@ -1227,24 +1227,24 @@ function sa8620_platform_build(){
              cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
          elif [ ${repository} = "gperftools" ]; then
     	    
-    	    sa8620_build_env_prepared gperftools
     	    ./autogen.sh
+    	    sa8620_build_env_prepared gperftools
     	    ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic --host=$TARGET
     	  
     	  elif [ ${repository} = "libevent" ]; then
     	  
     	    cd ../openssl
-    	    sa8620_build_env_prepared libevent
-           ./config 
-           ./Configure linux-aarch64 shared --prefix=${release_path}/openssl
+    	    sa8620_build_env_prepared openssl
+           /usr/bin/perl ./Configure linux-aarch64 shared --prefix=${release_path}/openssl -s --cross-compile-prefix=${rootPath}/src/sdk/sysroots/x86_64-oesdk-linux/usr/bin/aarch64-oe-linux/ 
            # remove -m64 dependence
-           sed -i 's/CNF_CFLAGS=-pthread -m64 -Wa,--noexecstack/CNF_CFLAGS=-pthread -Wa,--noexecstack/g' Makefile
-           sed -i 's/CNF_CXXFLAGS=-std=c++11 -pthread -m64/CNF_CXXFLAGS=-std=c++11 -pthread/g' Makefile
+           #sed -i 's/CNF_CFLAGS=-pthread -m64 -Wa,--noexecstack/CNF_CFLAGS=-pthread -Wa,--noexecstack/g' Makefile
+           #sed -i 's/CNF_CXXFLAGS=-std=c++11 -pthread -m64/CNF_CXXFLAGS=-std=c++11 -pthread/g' Makefile
            make -j4
            make install       
     	    
     	    cd ../libevent
     	    ./autogen.sh -ivf
+    	    sa8620_build_env_prepared libevent
     	    export CFLAGS="-I/apollo/src/output/openssl/include"
             export LDFLAGS="-L/apollo/src/output/openssl/lib"
 
