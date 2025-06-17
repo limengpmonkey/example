@@ -196,6 +196,8 @@ sa8620_build_env_prepared()
        cp ${sa8620_ROOT}/sysroots/aarch64-oe-linux/lib/ld-linux-aarch64.so.1 /lib/ld-linux-aarch64.so.1
        export PATH=$PATH:${sa8620_COMPILE_TOOLCHAIN}
     fi
+    echo "CC:$CC"
+    echo "CXX:$CXX"
 }
 
 lib_build_env_free()
@@ -1064,7 +1066,7 @@ function sa8620_platform_build(){
            
        elif [ ${repository} = "jsoncpp" ]; then
            cd $(mkdir build && echo build)
-           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s" -DJSONCPP_WITH_TESTS=OFF
        
        elif [ ${repository} = "libyuv" ]; then
            cd $(mkdir build && echo build)
