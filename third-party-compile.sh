@@ -1562,7 +1562,7 @@ function linux_platform_build(){
 function upload_cloud(){
     local repo_name=$1
     local package_name=$2
-    python3 ../../env_for_build/upload/upload_to_ni_volcano_cloud.py ./${package_name} "thirdparty_components/${repo_name}/${package_name}"
+    /usr/bin/python3 ../../env_for_build/upload/upload_to_ni_volcano_cloud.py ./${package_name} "thirdparty_components/${repo_name}/${package_name}"
     
 }
 
