@@ -19,7 +19,7 @@ add_definitions("-fPIC")
 set(CMAKE_SYSROOT "/apollo/src/sdk/sysroots/aarch64-oe-linux")
 
 
-SET(CMAKE_FIND_ROOT_PATH /apollo/src)
+SET(CMAKE_FIND_ROOT_PATH /apollo/src/sdk/sysroots/aarch64-oe-linux)
 SET(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
 SET(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 SET(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
