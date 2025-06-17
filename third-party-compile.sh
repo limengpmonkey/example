@@ -906,6 +906,7 @@ function sa8620_platform_build(){
         
         cd ${rootPath}/src/${repository}
         
+        sa8620_build_env_prepared jsoncpp
         if [ ${repository} = "apriltag" ]; then
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
