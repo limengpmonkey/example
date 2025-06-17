@@ -1258,34 +1258,33 @@ function sa8620_platform_build(){
     	
     	 elif [ ${repository} = "thrift" ]; then
     	    
-    	    cd ../boost
+            cd ../boost
             ./bootstrap.sh --show-libraries
             ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
-            sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/appsdk\/toolchain\/arm-gnu-toolchain-12.2.rel1-x86_64-aarch64-none-linux-gnu\/bin\/aarch64-none-linux-gnu-gcc : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
+            sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/sdk\/sysroots\/x86_64-oesdk-linux\/usr\/bin\/aarch64-oe-linux\/aarch64-oe-linux-gcc -fstack-protector-strong -pie -fPIE -D_FORTIFY_SOURCE=2 -Wa,--noexecstack -Wformat -Wformat-security -Werror=format-security --sysroot=\/apollo\/src\/sdk\/sysroots\/aarch64-oe-linux  : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
             
-            echo "alias asm_sources : "asm/make_arm64_aapcs_elf_gas.S" ;" >> ./libs/context/build/Jamfile.v2
-            sa8620_build_env_prepared thrift
-          ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared threading=multi variant=release --without-graph_parallel --without-mpi install -j16
+            sed -i 's/using python : 3.10 : "\/usr"/using python  : 3.10 : \/apollo\/src\/sdk\/sysroot\/aarch64-oe-linu\/usr\/bin\/python3.10 : \/apollo\/src\/sdk\/sysroots\/aarch64-oe-linux\/usr\/include\/python3.10 : \/apollo\/src\/sdk\/sysroots\/aarch64-oe-linux\/usr\/lib\/python3.10 /g' project-config.jam
+            
+           echo "alias asm_sources : "asm/make_arm64_aapcs_elf_gas.S" ;" >> ./libs/context/build/Jamfile.v2
+            
+            sa8620_build_env_prepared boost
+           ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared variant=release threading=multi --without-graph_parallel --without-mpi install -j16
     	    
     	    cd ../openssl
-    	    sa8620_build_env_prepared openssl
-           ./config 
-           ./Configure linux-aarch64 shared --prefix=${release_path}/openssl
-           # remove -m64 dependence
-           sed -i 's/CNF_CFLAGS=-pthread -m64 -Wa,--noexecstack/CNF_CFLAGS=-pthread -Wa,--noexecstack/g' Makefile
-           sed -i 's/CNF_CXXFLAGS=-std=c++11 -pthread -m64/CNF_CXXFLAGS=-std=c++11 -pthread/g' Makefile
+    	   sa8620_build_env_prepared openssl
+           /usr/bin/perl ./Configure linux-aarch64 shared --prefix=${release_path}/openssl -s --cross-compile-prefix=${rootPath}/src/sdk/sysroots/x86_64-oesdk-linux/usr/bin/aarch64-oe-linux/ 
            make -j4
            make install
            
-           
-           cd ../libevent
+            cd ../libevent
     	    ./autogen.sh -ivf
-    	   export CFLAGS="-I/apollo/src/output/openssl/include"
-           export LDFLAGS="-L/apollo/src/output/openssl/lib"
+    	    sa8620_build_env_prepared libevent
+    	    export CFLAGS="-I/apollo/src/output/openssl/include"
+            export LDFLAGS="-L/apollo/src/output/openssl/lib"
 
-    	  ./configure --prefix=${release_path}/libevent --enable-shared --enable-static=no --with-pic --host=$TARGET --with-openssl
-    	   make -j4
-    	   make install 
+    	    ./configure --prefix=${release_path}/libevent --enable-shared --enable-static=no --with-pic --host=$TARGET --with-openssl
+    	     make -j4
+    	     make install 
 
            cd ../thrift
            sudo apt-get update
@@ -1300,7 +1299,7 @@ function sa8620_platform_build(){
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DYAML_BUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
           
          elif [ ${repository} = "uuid" ]; then
-             sa8620_build_env_prepared uuid
+             
              sudo apt-get update
              sudo apt install autoconf automake libtool
              sudo ln -s /usr/bin/aclocal /usr/bin/aclocal-1.13
@@ -1310,9 +1309,10 @@ function sa8620_platform_build(){
              autoconf
              automake --add-missing
              sleep 2s
+             sa8620_build_env_prepared uuid
              export CFLAGS='-Wno-implicit-function-declaration'
             ./configure --prefix=${release_path}/${repository} --host=$TARGET --enable-shared=yes --build x86_64-linux-gnu
-            
+            autoreconf -ivf
          elif [ ${repository} = "json" ]; then
             cd $(mkdir build && echo build)
             sa8620_build_env_prepared json
