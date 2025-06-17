@@ -280,6 +280,11 @@ function lib_get(){
                 rm -rf boost 
             fi
             git clone ${thirdParty_intranet_URL}boost.git -b boost-1.74.0
+            
+            if [ -d "gtest" ];then
+                rm -rf gtest 
+            fi
+            git clone ${thirdParty_intranet_URL}gtest.git -b release-1.12.1
        
        elif [[ ${repository_name} == "cereal" ]]; then
 

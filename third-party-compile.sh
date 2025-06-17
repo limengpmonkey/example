@@ -908,7 +908,7 @@ function sa8620_platform_build(){
         
         cd ${rootPath}/src/${repository}
         
-        sa8620_build_env_prepared jsoncpp
+        
         if [ ${repository} = "apriltag" ]; then
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
@@ -1140,16 +1140,27 @@ function sa8620_platform_build(){
             cd ../boost
             ./bootstrap.sh --show-libraries
             ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
-            sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/appsdk\/toolchain\/arm-gnu-toolchain-12.2.rel1-x86_64-aarch64-none-linux-gnu\/bin\/aarch64-none-linux-gnu-gcc : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
+            sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/sdk\/sysroots\/x86_64-oesdk-linux\/usr\/bin\/aarch64-oe-linux\/aarch64-oe-linux-gcc -fstack-protector-strong -pie -fPIE -D_FORTIFY_SOURCE=2 -Wa,--noexecstack -Wformat -Wformat-security -Werror=format-security --sysroot=\/apollo\/src\/sdk\/sysroots\/aarch64-oe-linux  : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
             
-            echo "alias asm_sources : "asm/make_arm64_aapcs_elf_gas.S" ;" >> ./libs/context/build/Jamfile.v2
-            sa8620_build_env_prepared vsomeip
-            ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared threading=multi variant=release --without-graph_parallel --without-mpi install -j16
+            sed -i 's/using python : 3.10 : "\/usr"/using python  : 3.10 : \/apollo\/src\/sdk\/sysroot\/aarch64-oe-linu\/usr\/bin\/python3.10 : \/apollo\/src\/sdk\/sysroots\/aarch64-oe-linux\/usr\/include\/python3.10 : \/apollo\/src\/sdk\/sysroots\/aarch64-oe-linux\/usr\/lib\/python3.10 /g' project-config.jam
             
-            cd ../vsomeip
+           echo "alias asm_sources : "asm/make_arm64_aapcs_elf_gas.S" ;" >> ./libs/context/build/Jamfile.v2
+            
+            sa8620_build_env_prepared boost
+           ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared variant=release threading=multi --without-graph_parallel --without-mpi install -j16
+            
+            cd ../gtest
+            cd $(mkdir build && echo build)
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/gtest -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
+           
+           make -j4
+           make install
+            
+            cd ../../vsomeip
             cd $(mkdir build && echo build)
             
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBOOST_ROOT=${release_path}/boost -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"  -DCMAKE_CXX_FLAGS="-Wno-stringop-overflow"
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBOOST_ROOT=${release_path}/boost -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"  -DCMAKE_CXX_FLAGS="-Wno-stringop-overflow" -DGTEST_ROOT=${rootPath}/src/gtest -DBoost_INCLUDE_DIR=${release_path}/boost/include -DBoost_LIBRARY_DIR=${release_path}/boost/lib -DBoost_SYSTEM_LIBRARY=${release_path}/boost/lib/libboost_system.so -DBoost_THREAD_LIBRARY=${release_path}/boost/lib/libboost_thread.so -DBoost_FILESYSTEM_LIBRARY=${release_path}/boost/lib/libboost_filesystem.so
+            
             #-DCMAKE_CXX_FLAGS="-Wno-error=stringop-overflow"
             
          elif [ ${repository} = "x264" ]; then
@@ -1158,16 +1169,19 @@ function sa8620_platform_build(){
             
             
          elif [ ${repository} = "x265" ]; then
+            sa8620_build_env_prepared x265
             cd source
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -Wno-dev -DENABLE_STATIC=OFF -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
             
                         
           elif [ ${repository} = "yaml-cpp" ]; then
+            sa8620_build_env_prepared yaml-cpp
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DYAML_BUILD_SHARED_LIBS=ON  -DBUILD_SHARED_LIBS=ON -DYAML_CPP_BUILD_TESTS=OFF -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
                
          elif [ ${repository} = "abseil-cpp" ]; then
+             sa8620_build_env_prepared abseil-cpp
              cd $(mkdir build && echo build)
              sed -i '43i#include <limits>' ../absl/synchronization/internal/graphcycles.cc 
              sed -i '44i#include <cstdint>' ../absl/synchronization/internal/graphcycles.cc
@@ -1186,23 +1200,28 @@ function sa8620_platform_build(){
             ./configure ac_cv_func_malloc_0_nonnull=yes ac_cv_func_realloc_0_nonnull=yes --prefix=${release_path}/${repository} --with-colpack=${release_path}/ColPack --enable-shared=yes --with-pic --host=aarch64-none-linux-gnu 
           
           elif [ ${repository} = "benchmark" ]; then
+            sa8620_build_env_prepared benchmark
             cd $(mkdir build && echo build)
             sed -i '5i#include <limits>' /apollo/src/benchmark/src/benchmark_register.h
 
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DGOOGLETEST_PATH=${rootPath}/src/gtest -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
           
           elif [ ${repository} = "civetweb" ]; then
+            sa8620_build_env_prepared civetweb
             cd $(mkdir BUILD && echo BUILD)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCIVETWEB_BUILD_TESTING=OFF -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
             
           elif [ ${repository} = "CLI11" ]; then
+            sa8620_build_env_prepared CLI11
             cd $(mkdir BUILD && echo BUILD)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
             
           elif [ ${repository} = "fastcdr" ]; then
+             sa8620_build_env_prepared fastcdr
              cd $(mkdir BUILD && echo BUILD)
              cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
          elif [ ${repository} = "fmt" ]; then
+             sa8620_build_env_prepared fmt
              cd $(mkdir BUILD && echo BUILD)
              cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
          elif [ ${repository} = "gperftools" ]; then
@@ -1248,7 +1267,7 @@ function sa8620_platform_build(){
           ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared threading=multi variant=release --without-graph_parallel --without-mpi install -j16
     	    
     	    cd ../openssl
-    	    sa8620_build_env_prepared thrift
+    	    sa8620_build_env_prepared openssl
            ./config 
            ./Configure linux-aarch64 shared --prefix=${release_path}/openssl
            # remove -m64 dependence
@@ -1276,7 +1295,7 @@ function sa8620_platform_build(){
     	  
     	 elif [ ${repository} = "tinyxml2" ]; then
             cd $(mkdir build && echo build)
-
+            sa8620_build_env_prepared tinyxml2
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DYAML_BUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
           
          elif [ ${repository} = "uuid" ]; then
@@ -1295,7 +1314,7 @@ function sa8620_platform_build(){
             
          elif [ ${repository} = "json" ]; then
             cd $(mkdir build && echo build)
-
+            sa8620_build_env_prepared json
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s" -DJSON_BuildTests=OFF -DJSON_MultipleHeaders=ON
           
 
