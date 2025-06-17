@@ -916,9 +916,9 @@ function sa8620_platform_build(){
             ./bootstrap.sh --prefix=${release_path}/${repository} --with-libraries=all
             sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/sdk\/sysroots\/x86_64-oesdk-linux\/usr\/bin\/aarch64-oe-linux\/aarch64-oe-linux-gcc -fstack-protector-strong -pie -fPIE -D_FORTIFY_SOURCE=2 -Wa,--noexecstack -Wformat -Wformat-security -Werror=format-security --sysroot=\/apollo\/src\/sdk\/sysroots\/aarch64-oe-linux  : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
             
-            sed -i 's/using python : 3.6 : "\/usr"/using python  : 3.10 : \/apollo\/src\/sdk\/sysroot\/aarch64-oe-linu\/usr\/bin\/python3.10 : \/apollo\/src\/sdk\/sysroots\/aarch64-oe-linux\/usr\/include\/python3.10 : \/apollo\/src\/sdk\/sysroots\/aarch64-oe-linux\/usr\/lib\/python3.10 /g' project-config.jam
+            sed -i 's/using python : 3.10 : "\/usr"/using python  : 3.10 : \/apollo\/src\/sdk\/sysroot\/aarch64-oe-linu\/usr\/bin\/python3.10 : \/apollo\/src\/sdk\/sysroots\/aarch64-oe-linux\/usr\/include\/python3.10 : \/apollo\/src\/sdk\/sysroots\/aarch64-oe-linux\/usr\/lib\/python3.10 /g' project-config.jam
             
-            echo "alias asm_sources : "asm/make_arm64_aapcs_elf_gas.S" ;" >> ./libs/context/build/Jamfile.v2
+           echo "alias asm_sources : "asm/make_arm64_aapcs_elf_gas.S" ;" >> ./libs/context/build/Jamfile.v2
             
             sa8620_build_env_prepared boost
            ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared variant=release threading=multi --without-graph_parallel --without-mpi install -j16
