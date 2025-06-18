@@ -651,7 +651,6 @@ function j6e_platform_build(){
            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
        
        elif [ ${repository} = "libzmq" ]; then
-           j6e_build_env_prepared
            ./autogen.sh -fi
            ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic --host=$TARGET --disable-Werror
        
@@ -1075,6 +1074,11 @@ function sa8620_platform_build(){
            cd $(mkdir build && echo build)
            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
            
+        elif [ ${repository} = "libzmq" ]; then
+            sa8620_build_env_prepared libzmq
+           ./autogen.sh -fi
+           ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic --host=$TARGET --disable-Werror
+           
        elif [ ${repository} = "log4cplus" ]; then
            
            mv ${rootPath}/src/catch/* ./catch
@@ -1083,14 +1087,16 @@ function sa8620_platform_build(){
            cd $(mkdir build && echo build)
            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake
         elif [ ${repository} = "lz4" ]; then
-            
+            sa8620_build_env_prepared lz4
             ARGUMENTS_INSTALL="PREFIX=${release_path}/${repository}"
         
         elif [ ${repository} = "zlib" ]; then
+            sa8620_build_env_prepared zlib
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
              
          elif [ ${repository} = "mozjpeg" ]; then
+            sa8620_build_env_prepared mozjpeg
             cd ../zlib
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/zlib -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
@@ -1111,10 +1117,12 @@ function sa8620_platform_build(){
 
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s" -DZLIB_LIBRARY=${release_path}/zlib/lib/libz.so -DZLIB_INCLUDE_DIR=${release_path}/zlib/include -DPNG_LIBRARY=${release_path}/libpng/lib/libpng.so -DPNG_PNG_INCLUDE_DIR=${release_path}/libpng/include/libpng16 -DZLIB_ROOT=${release_path}/zlib -DPNG_ROOT=${release_path}/libpng -Wno-dev
          elif [ ${repository} = "nanopb" ]; then
+            sa8620_build_env_prepared nanopb
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
          
          elif [ ${repository} = "osqp" ]; then
+            sa8620_build_env_prepared osqp
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
           
@@ -1123,6 +1131,7 @@ function sa8620_platform_build(){
              ./autogen.sh
              ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic --host=$TARGET 
          elif [ ${repository} = "qpOASES" ]; then
+             sa8620_build_env_prepared qpOASES
              cd $(mkdir build && echo build)
              export CFLAGS="-fPIC"
              export CXXFLAGS="-fPIC"
@@ -1137,7 +1146,7 @@ function sa8620_platform_build(){
              make -j4 
              make install
              cd ../../sqlite
-            ./configure --prefix=${release_path}/${repository} --enable-shared --with-pic --host=$TARGET 
+            ./configure --prefix=${release_path}/${repository} --enable-shared --with-pic --host=$TARGET  --with-tcl=${release_path}/tcl/lib
             
           elif [ ${repository} = "vsomeip" ]; then
             cd ../boost
