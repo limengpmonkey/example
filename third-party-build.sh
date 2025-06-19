@@ -331,17 +331,37 @@ function lib_get(){
             tar -xvf tcl8.6.0-src.tar.gz
             rm -rf tcl8.6.0-src.tar.gz
        
+      
+      elif [[ ${repository_name} == "ipopt" ]]; then
+
+            if [ -d "ThirdParty" ];then
+                rm -rf ThirdParty 
+            fi
             
-      elif [[ ${repository_name} == "PROJ" ]]; then
+            git clone ${thirdParty_intranet_URL}coin-or-tools/HSL.git -b releases/1.5.0 ThirdParty
+            git clone ${thirdParty_intranet_URL}coin-or-tools/ASL.git -b releases/1.3.0 ThirdParty
+            git clone ${thirdParty_intranet_URL}coin-or-tools/Blas.git -b releases/1.4.0 ThirdParty
+            git clone ${thirdParty_intranet_URL}coin-or-tools/Lapack.git -b releases/1.5.0 ThirdParty
+            git clone ${thirdParty_intranet_URL}coin-or-tools/Metis.git -b releases/1.3.0 ThirdParty
+            git clone ${thirdParty_intranet_URL}coin-or-tools/Mumps.git -b releases/1.6.0 ThirdParty
+                 
+      elif [[ ${repository_name} == "proj" ]]; then
             if [ -d "sqlite" ];then
                 rm -rf sqlite
             fi
-            git clone ${thirdParty_intranet_URL}sqlite.git -b version-3.38.0
+            git clone ${thirdParty_intranet_URL}sqlite.git -b version-3.39.2
+            
+            if [ -d "tcl8.6.0" ];then
+                rm -rf tcl8.6.0 
+            fi
+            wget https://ads-mirror.tos-cn-beijing-selfdrive.volces.com/thirdparty_components_dependence/sqlite/tcl8.6.0-src.tar.gz
+            tar -xvf tcl8.6.0-src.tar.gz
+            rm -rf tcl8.6.0-src.tar.gz
             
             if [ -d "curl" ];then
                 rm -rf curl
             fi
-            git clone ${thirdParty_intranet_URL}curl.git -b curl-7_68_0
+            git clone ${thirdParty_intranet_URL}curl.git -b curl-7_84_0
             
             if [ -d "libtiff" ];then
                 rm -rf libtiff
@@ -351,12 +371,13 @@ function lib_get(){
             if [ -d "openssl" ];then
                 rm -rf openssl
             fi
-            git clone ${thirdParty_intranet_URL}openssl.git -b OpenSSL_1_1_1q
+            git clone ${thirdParty_intranet_URL}openssl.git -b openssl-3.4.0
             
             #if [ -d "zlib" ];then
             #    sudo rm -rf zlib
             #fi
             #git clone ${thirdParty_intranet_URL}zlib.git -b v1.3.1
+        
     fi
     cd ..
 }

@@ -1061,7 +1061,10 @@ function sa8620_platform_build(){
            make -j4
            make install
            cd ../FFmpeg
-           ./configure --disable-static --enable-shared --prefix=${release_path}/${repository} --enable-libx264 --enable-gpl --extra-cflags="-I${release_path}/x264/include" --extra-ldflags="-L${release_path}/x264/lib" --enable-small --extra-libs="-lpthread -lm" --enable-cross-compile --arch=arm64 --target-os=linux  
+           # ./configure --disable-static --enable-shared --prefix=${release_path}/${repository} --enable-libx264 --enable-gpl --extra-cflags="-I${release_path}/x264/include" --extra-ldflags="-L${release_path}/x264/lib" --enable-small --extra-libs="-lpthread -lm" --enable-cross-compile --arch=arm64 --target-os=linux  
+           
+           ./configure --disable-static --enable-shared --prefix=${release_path}/${repository}  --enable-libx264 --enable-gpl --extra-cflags='-I/apollo/3rdparty/source/8620/sdk/sysroots/aarch64-oe-linux/usr/include -march=armv8-a ' --sysroot=/apollo/3rdparty/source/8620/sdk/sysroots/aarch64-oe-linux  --extra-ldflags='-lpthread -lm -Wl,-z,now' --enable-cross-compile --arch=aarch64 --target-os=linux --cross-prefix=aarch64-oe-linux- --disable-programs   
+           
        elif [ ${repository} = "gtest" ]; then
            cd $(mkdir build && echo build)
            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
@@ -1097,25 +1100,9 @@ function sa8620_platform_build(){
              
          elif [ ${repository} = "mozjpeg" ]; then
             sa8620_build_env_prepared mozjpeg
-            cd ../zlib
             cd $(mkdir build && echo build)
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/zlib -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
-            make -j4
-            make install
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s" -DENABLE_STATIC=False
             
-            cd ../../libpng
-            cd $(mkdir build && echo build)
-            export CFLAGS="-I${release_path}/zlib/include"
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/libpng -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s" -DZLIB_LIBRARY=${release_path}/zlib/lib/libz.so
-            make -j4
-            make install
-            
-            cd ../../mozjpeg
-            cd $(mkdir build && echo build)            
-            export CMAKE_LIBRARY_PATH=${release_path}/libpng/lib:$CMAKE_LIBRARY_PATH
-            export CMAKE_INCLUDE_PATH=${release_path}/libpng/include:$CMAKE_INCLUDE_PATH
-
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s" -DZLIB_LIBRARY=${release_path}/zlib/lib/libz.so -DZLIB_INCLUDE_DIR=${release_path}/zlib/include -DPNG_LIBRARY=${release_path}/libpng/lib/libpng.so -DPNG_PNG_INCLUDE_DIR=${release_path}/libpng/include/libpng16 -DZLIB_ROOT=${release_path}/zlib -DPNG_ROOT=${release_path}/libpng -Wno-dev
          elif [ ${repository} = "nanopb" ]; then
             sa8620_build_env_prepared nanopb
             cd $(mkdir build && echo build)
@@ -1330,7 +1317,50 @@ function sa8620_platform_build(){
             sa8620_build_env_prepared json
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s" -DJSON_BuildTests=OFF -DJSON_MultipleHeaders=ON
           
+        elif [ ${repository} = "proj" ]; then
+      
+           echo "dependence build openssl..."
+    	    cd ../openssl
+    	   sa8620_build_env_prepared openssl
+           /usr/bin/perl ./Configure linux-aarch64 shared --prefix=${release_path}/openssl -s --cross-compile-prefix=${rootPath}/src/sdk/sysroots/x86_64-oesdk-linux/usr/bin/aarch64-oe-linux/ 
+           make -j4
+           make install
+           
+           cd ../curl
+           sa8620_build_env_prepared curl
+           ./buildconf -fi
+           ./configure --prefix=${release_path}/curl --with-ssl=${release_path}/openssl --with-pic --enable-shared --enable-static=no --host=$TARGET --enable-http --with-https LDFLAGS="-Wl,--strip-all"
+           make -j16
+           make install
+          
+           echo "dependence build sqlite..."
+             sa8620_build_env_prepared sqlite
+             cd ../tcl8.6.0/unix
+             export tcl_cv_strtod_buggy=1
+             export ac_cv_func_strtod=yes
 
+             ./configure --prefix=${release_path}/tcl --enable-shared --with-pic --host=$TARGET --disable-symbols CFLAGS="-fPIC" 
+             make -j16
+             make install
+             cd ../../sqlite
+            ./configure --prefix=${release_path}/sqlite --enable-shared --with-pic --host=$TARGET  --with-tcl=${release_path}/tcl/lib
+            make -j16
+            make install
+                  
+           echo "dependence build libtiff..."
+            cd ../libtiff
+            cd $(mkdir BUILD && echo BUILD)
+            sa8620_build_env_prepared libtiff
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/libtiff -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
+
+           make -j4
+           make install
+
+           echo "building PROJ...."
+           sa8620_build_env_prepared proj
+           cd ../../proj
+           cd $(mkdir build && echo build)
+          cmake .. -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DEXE_SQLITE3=${release_path}/sqlite/bin/sqlite3 -DSQLITE3_INCLUDE_DIR=${release_path}/sqlite/include -DSQLITE3_LIBRARY=${release_path}/sqlite/lib/libsqlite3.so -DCURL_INCLUDE_DIR=${release_path}/curl/include -DCURL_LIBRARY=${release_path}/curl/lib/libcurl.so  -DTIFF_INCLUDE_DIR=${release_path}/libtiff/include -DTIFF_LIBRARY_RELEASE=${release_path}/libtiff/lib/libtiff.so -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DAPPLE=False -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
         else
            echo "test"
         fi
