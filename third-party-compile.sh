@@ -1730,7 +1730,7 @@ function platform_package(){
      tar -cvzf ${rootPath}/src/output/$tar_name *
      sha256value=$(sha256sum ${rootPath}/src/output/$tar_name | awk '{print $1}')
      cd ..
-     # upload_cloud $1 ${tar_name}
+     upload_cloud $1 ${tar_name}
      echo "shar256sum value: $sha256value"
 
      cd ${rootPath}
