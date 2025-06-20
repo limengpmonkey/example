@@ -377,7 +377,12 @@ function lib_get(){
             #    sudo rm -rf zlib
             #fi
             #git clone ${thirdParty_intranet_URL}zlib.git -b v1.3.1
-        
+      elif [[ ${repository_name} == "gtsam" ]]; then
+
+            if [ -d "boost" ];then
+                rm -rf boost 
+            fi
+           git clone ${thirdParty_intranet_URL}boost.git -b boost-1.74.0
     fi
     cd ..
 }
