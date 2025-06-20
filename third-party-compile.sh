@@ -501,6 +501,7 @@ function j6e_platform_build(){
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
         elif [ ${repository} = "boost" ]; then
+            sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
             ./bootstrap.sh --show-libraries
             ./bootstrap.sh --prefix=${release_path}/${repository} --with-libraries=all
             sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/appsdk\/toolchain\/arm-gnu-toolchain-12.2.rel1-x86_64-aarch64-none-linux-gnu\/bin\/aarch64-none-linux-gnu-gcc : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
@@ -721,6 +722,7 @@ function j6e_platform_build(){
             
           elif [ ${repository} = "vsomeip" ]; then
             cd ../boost
+            sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
             ./bootstrap.sh --show-libraries
             ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
             sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/appsdk\/toolchain\/arm-gnu-toolchain-12.2.rel1-x86_64-aarch64-none-linux-gnu\/bin\/aarch64-none-linux-gnu-gcc : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
@@ -826,6 +828,7 @@ function j6e_platform_build(){
     	 elif [ ${repository} = "thrift" ]; then
     	    
     	    cd ../boost
+             sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
             ./bootstrap.sh --show-libraries
             ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
             sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/appsdk\/toolchain\/arm-gnu-toolchain-12.2.rel1-x86_64-aarch64-none-linux-gnu\/bin\/aarch64-none-linux-gnu-gcc : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
@@ -913,7 +916,7 @@ function sa8620_platform_build(){
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
             
         elif [ ${repository} = "boost" ]; then
-             pwd
+             sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
             ./bootstrap.sh --show-libraries
             ./bootstrap.sh --prefix=${release_path}/${repository} --with-libraries=all
             sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/sdk\/sysroots\/x86_64-oesdk-linux\/usr\/bin\/aarch64-oe-linux\/aarch64-oe-linux-gcc -fstack-protector-strong -pie -fPIE -D_FORTIFY_SOURCE=2 -Wa,--noexecstack -Wformat -Wformat-security -Werror=format-security --sysroot=\/apollo\/src\/sdk\/sysroots\/aarch64-oe-linux  : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
@@ -1137,6 +1140,7 @@ function sa8620_platform_build(){
             
           elif [ ${repository} = "vsomeip" ]; then
             cd ../boost
+             sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
             ./bootstrap.sh --show-libraries
             ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
             sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/sdk\/sysroots\/x86_64-oesdk-linux\/usr\/bin\/aarch64-oe-linux\/aarch64-oe-linux-gcc -fstack-protector-strong -pie -fPIE -D_FORTIFY_SOURCE=2 -Wa,--noexecstack -Wformat -Wformat-security -Werror=format-security --sysroot=\/apollo\/src\/sdk\/sysroots\/aarch64-oe-linux  : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
@@ -1258,6 +1262,7 @@ function sa8620_platform_build(){
     	 elif [ ${repository} = "thrift" ]; then
     	    
             cd ../boost
+            sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
             ./bootstrap.sh --show-libraries
             ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
             sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/sdk\/sysroots\/x86_64-oesdk-linux\/usr\/bin\/aarch64-oe-linux\/aarch64-oe-linux-gcc -fstack-protector-strong -pie -fPIE -D_FORTIFY_SOURCE=2 -Wa,--noexecstack -Wformat -Wformat-security -Werror=format-security --sysroot=\/apollo\/src\/sdk\/sysroots\/aarch64-oe-linux  : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
@@ -1422,6 +1427,7 @@ function linux_platform_build(){
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON 
        elif [ ${repository} = "boost" ]; then
+            sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
             ./bootstrap.sh --prefix=${release_path}/${repository} --with-libraries=all
             ./b2 link=shared threading=multi variant=release install -j16
        elif [ ${repository} = "cereal" ]; then
@@ -1547,6 +1553,7 @@ function linux_platform_build(){
             ./configure --prefix=${release_path}/${repository} --enable-shared --with-pic
          elif [ ${repository} = "vsomeip" ]; then
             cd ../boost
+            sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
             ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
             ./b2 link=shared threading=multi variant=release install -j16
             
