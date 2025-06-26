@@ -89,6 +89,14 @@ function download_tools_chain(){
     elif [ ${os} = "android-r26" ]; then
         ${rootPath}/env_for_build/download_android_sdk.sh r26d
         
+    elif [[ ${os} == "qnx" ]] && [[ ${soc} == "8155" ]]; then
+        
+        ${rootPath}/env_for_build/download_qnx-8155_sdp.sh
+        current_path=$(pwd)
+        sed -i "s|\$HOME|$current_path|g" ./sdp/qnxsdp-env.sh   
+        source sdp/qnxsdp-env.sh
+        qcc -V
+        
     elif [ ${os} = "qnx" ]; then
         ${rootPath}/env_for_build/download_qnx_sdp.sh
         source ./prebuilt_QHS220/qnxsdp-env.sh
@@ -690,7 +698,7 @@ function j6e_platform_build(){
             export CMAKE_LIBRARY_PATH=${release_path}/libpng/lib:$CMAKE_LIBRARY_PATH
             export CMAKE_INCLUDE_PATH=${release_path}/libpng/include:$CMAKE_INCLUDE_PATH
 
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -DZLIB_LIBRARY=${release_path}/zlib/lib/libz.so -DZLIB_INCLUDE_DIR=${release_path}/zlib/include -DPNG_LIBRARY=${release_path}/libpng/lib/libpng.so -DPNG_PNG_INCLUDE_DIR=${release_path}/libpng/include/libpng16 -DZLIB_ROOT=${release_path}/zlib -DPNG_ROOT=${release_path}/libpng -Wno-dev
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -DZLIB_LIBRARY=${release_path}/zlib/lib/libz.so -DZLIB_INCLUDE_DIR=${release_path}/zlib/include -DPNG_LIBRARY=${release_path}/libpng/lib/libpng.so -DPNG_PNG_INCLUDE_DIR=${release_path}/libpng/include -DZLIB_ROOT=${release_path}/zlib -DPNG_ROOT=${release_path}/libpng -Wno-dev -DCMAKE_FIND_ROOT_PATH=${release_path}
          elif [ ${repository} = "nanopb" ]; then
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
@@ -1649,6 +1657,25 @@ function linux_platform_build(){
      echo "----------------build: $repository finished -----------------"
 }
 
+function qnx-8155_platform_build(){
+        local repository=$1
+        download_tools_chain $OS $SOC
+       
+        cd ..
+        ls
+        
+       build_command/qnx-8155-command.sh --lib $repository
+       # release_path=${rootPath}/src/output
+       # rm -rf ${release_path}/${repository}
+        
+       # cd ${rootPath}/src/${repository}
+        
+      
+        
+        echo "----------------build: $repository finished -----------------"
+ }
+
+
 function upload_cloud(){
     local repo_name=$1
     local package_name=$2
@@ -1746,7 +1773,11 @@ function lib_build(){
     if [[ $OS =~ android|android-r26 ]]; then
         android_platform_build $repository_name
         platform_package $repository_name
-      
+    
+    elif [[ $OS == qnx ]] && [[ $SOC == 8155 ]]; then
+        qnx-8155_platform_build $repository_name
+        platform_package $repository_name
+        
     elif [[ $OS =~ qnx ]]; then
         qnx_platform_build $repository_name
         platform_package $repository_name

@@ -178,7 +178,7 @@ function lib_get(){
             fi
         git clone ${thirdParty_intranet_URL}opencv_contrib.git -b 4.1.1
 
-    elif [[ ${repository_name} == "ADOL-C" ]]; then
+    elif [[ ${repository_name} == "adolc" ]]; then
     
         if [ -d "ColPack" ];then
                rm -rf ColPack
@@ -226,7 +226,7 @@ function lib_get(){
             if [ -d "glog" ];then
                 rm -rf glog
             fi
-            git clone ${thirdParty_intranet_URL}glog.git -b v0.6.0
+            git clone ${thirdParty_intranet_URL}glog.git -b v0.5.0
             
             if [ -d "gflags" ];then
                 rm -rf gflags
@@ -383,6 +383,25 @@ function lib_get(){
                 rm -rf boost 
             fi
            git clone ${thirdParty_intranet_URL}boost.git -b boost-1.74.0
+      
+      elif [[ ${repository_name} == "eigen" ]]; then
+
+            if [ -d "boost" ];then
+                rm -rf boost 
+            fi
+           git clone ${thirdParty_intranet_URL}boost.git -b boost-1.74.0
+           
+           if [ -d "ColPack" ];then
+               rm -rf ColPack
+           fi
+           git clone ${thirdParty_intranet_URL}ColPack.git -b v1.0.10
+           
+           if [ -d "adolc" ];then
+               rm -rf adolc
+           fi
+           git clone ${thirdParty_intranet_URL}adolc.git -b releases/2.6.3
+           
+      
     fi
     cd ..
 }
