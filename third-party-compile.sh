@@ -90,10 +90,12 @@ function download_tools_chain(){
         ${rootPath}/env_for_build/download_android_sdk.sh r26d
         
     elif [[ ${os} == "qnx" ]] && [[ ${soc} == "8155" ]]; then
-        
-        ${rootPath}/env_for_build/download_qnx-8155_sdp.sh
-        current_path=$(pwd)
-        sed -i "s|\$HOME|$current_path|g" ./sdp/qnxsdp-env.sh   
+        if [ ! -f "sdp/qnxsdp-env.sh" ]; then
+            ${rootPath}/env_for_build/download_qnx-8155_sdp.sh
+            current_path=$(pwd)
+            sed -i "s|\$HOME|$current_path|g" ./sdp/qnxsdp-env.sh 
+        fi
+        pwd  
         source sdp/qnxsdp-env.sh
         qcc -V
         
@@ -1341,7 +1343,7 @@ function sa8620_platform_build(){
              sleep 2s
              sa8620_build_env_prepared uuid
              export CFLAGS='-Wno-implicit-function-declaration'
-            ./configure --prefix=${release_path}/${repository} --host=$TARGET --enable-shared=yes --build x86_64-linux-gnu
+            ./configure --prefix=${release_path}/${repository} --host=$TARGET --enable-shared=yes --build x86_64-linux-gnu --with-pic
             autoreconf -ivf
          elif [ ${repository} = "json" ]; then
             cd $(mkdir build && echo build)
@@ -1744,9 +1746,9 @@ function platform_package(){
      
      time=$(date "+%Y.%m%d.%H%M%S")
      if [[ $SOC != "linux" ]]; then
-         tar_name=$1_${SOC}_${VERSION}_${time}.tar.gz
+         tar_name=$1_${OS}-${SOC}_${VERSION}_${time}.tar.gz
      else
-         tar_name=$1_${OS}_${VERSION}_${time}.tar.gz
+         tar_name=$1_${OS}-${SOC}_${VERSION}_${time}.tar.gz
      fi
      cd ${rootPath}/src/output
      rm -rf $tar_name

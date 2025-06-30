@@ -315,10 +315,13 @@ elif [ ${repository} = "jsoncpp" ]; then
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DJSONCPP_WITH_TESTS=OFF
 
-#error  
+ 
 elif [ ${repository} = "libyuv" ]; then
-           cd $(mkdir build && echo build)
-           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s" -DENABLE_NEON=ON -DENABLE_SVE2=OFF
+            sed -i '566s/aarch64/aarch64le/' ./include/libyuv/row.h
+            sed -i '10i\add_compile_definitions(\n  LIBYUV_DISABLE_SVE2\n  LIBYUV_DISABLE_NEON\n  LIBYUV_DISABLE_DOTPROD\n)' CMakeLists.txt
+
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake
 
 elif [ ${repository} = "libzmq" ]; then
             qnx-8155_build_env_prepared libzmq
@@ -330,11 +333,11 @@ elif [ ${repository} = "libzmq" ]; then
            
 elif [ ${repository} = "log4cplus" ]; then
            
-           mv ${rootPath}/src/catch/* ./catch
-           mv ${rootPath}/src/threadpool/* ./threadpool
+            mv ${rootPath}/src/catch/* ./catch
+            mv ${rootPath}/src/threadpool/* ./threadpool
            
-           cd $(mkdir build && echo build)
-           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake
 #error
 elif [ ${repository} = "lz4" ]; then
             qnx-8155_build_env_prepared lz4
@@ -376,6 +379,235 @@ elif [ ${repository} = "osqp" ]; then
             qnx-8155_build_env_prepared osqp
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake 
+elif [ ${repository} = "protobuf" ]; then
+            qnx-8155_build_env_prepared adolc
+            ./autogen.sh
+            export CXXFLAGS="-D_POSIX_C_SOURCE=200809L"
+            sed -i '36i#include <unistd.h>' src/google/protobuf/io/zero_copy_stream_impl.cc
+            sed -i '34i#include <fcntl.h>' src/google/protobuf/io/zero_copy_stream_impl.cc
+            
+            sed -i '36i#include <unistd.h>' src/google/protobuf/compiler/command_line_interface.cc
+            sed -i '34i#include <fcntl.h>' src/google/protobuf/compiler/command_line_interface.cc
+           # sed -i 's/char buffer$PATH_MAX$;/char\* buffer = new char[4096];/g' src/google/protobuf/compiler/command_line_interface.cc
+            sed -i 's/char buffer\[PATH_MAX\];/char\* buffer = new char[4096];/g' src/google/protobuf/compiler/command_line_interface.cc
+
+
+            sed -i 's/int len = readlink("\/proc\/self\/exe", buffer, PATH_MAX);/int len = readlink("\/proc\/self\/exe", buffer, 4096);/g' src/google/protobuf/compiler/command_line_interface.cc
+
+            
+            ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic --host=$TARGET 
+            #LDFLAGS="-static-libgcc-Wl,--no-undefined" CPPFLAGS="-D_XOPEN_SOURCE=500" CXXFLAGS="-fPIC -fno-exceptions" 
+#error
+elif [ ${repository} = "vsomeip" ]; then
+            cd ../boost
+             sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
+            ./bootstrap.sh --show-libraries
+            ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
+            sed -i 's/using gcc/using qcc : : qcc --sysroot=\/apollo\/src\/sdp\/target\/qnx7  : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi <architecture>arm  <target-os>qnxnto /g' project-config.jam
+            sed -i 's/project : default-build <toolset>gcc ;/project : default-build <toolset>qcc ; /g' project-config.jam    
+            sed -i '41s/QCC/qcc/' tools/build/src/tools/qcc.jam
+    
+            qnx-8155_build_env_prepared boost
+ ./b2 toolset=qcc target-os=qnxnto architecture=arm address-model=64 abi=aapcs binary-format=elf cxxflags="-D_LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR" link=shared variant=release threading=multi --sysroot=$QNX_TARGET --without-graph_parallel --without-mpi  cxxflags="-Vgcc/5.4.0,gcc_ntoaarch64le -Y_cxx -Wc,-std=gnu++17 -D_LITTLE_ENDIAN" linkflags="-Vgcc/5.4.0,gcc_ntoaarch64le -Y_cxx -lang-c++"  install -j16 --prefix=${release_path}/boost --without-log --without-container --without-python
+            cd ../gtest
+            sed -i '142s/^/#/' googletest/CMakeLists.txt 
+            sed -i '143s/^/#/' googletest/CMakeLists.txt
+            sed -i '144s/^/#/' googletest/CMakeLists.txt
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/gtest -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DGTEST_HAS_POSIX_RE=0 
+           
+           make -j4
+           make install
+            
+            cd ../../vsomeip
+            
+            sed -i '24i#define BOOST_ASIO_DISABLE_STD_ALLOCATOR 1' implementation/endpoints/src/client_endpoint_impl.cpp
+            sed -i '16i#include <boost/asio/detail/recycling_allocator.hpp>' implementation/endpoints/src/client_endpoint_impl.cpp
+            
+            cd $(mkdir build && echo build)
+            
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBOOST_ROOT=${release_path}/boost -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DCMAKE_CXX_FLAGS="-Wno-stringop-overflow" -DGTEST_ROOT=${rootPath}/src/gtest -DBoost_INCLUDE_DIR=${release_path}/boost/include -DBoost_LIBRARY_DIR=${release_path}/boost/lib -DBoost_SYSTEM_LIBRARY=${release_path}/boost/lib/libboost_system.so -DBoost_THREAD_LIBRARY=${release_path}/boost/lib/libboost_thread.so -DBoost_FILESYSTEM_LIBRARY=${release_path}/boost/lib/libboost_filesystem.so -DBoost_USE_STATIC_LIBS=ON -DBOOST_ASIO_DISABLE_STD_EXPERIMENTAL_STRING_VIEW=1 -DCMAKE_CXX_FLAGS="-stdlib=libc++ -D_LIBCPP_DISABLE_AVAILABILITY" -DCMAKE_CXX_EXTENSIONS=OFF -DCMAKE_CXX_STANDARD_REQUIRED=ON 
+elif [ ${repository} = "x264" ]; then
+             qnx-8155_build_env_prepared x264
+             mv ./extras/inttypes.h ./extras/inttypes.h.bak
+             mv ./extras/stdint.h ./extras/stdint.h.bak
+             export AS=$CC
+           # sed -i '124i#include <stdint.h>' common/common.h
+           sed -i 's/%.o: %.S/%.o: %.s/g' Makefile
+            ./configure --prefix=${release_path}/${repository} --enable-pic --enable-shared --host=$TARGET
+            
+elif [ ${repository} = "x265" ]; then
+            
+            cd source
+            sed -i 's/pthread//g' CMakeLists.txt
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -Wno-dev -DENABLE_STATIC=OFF -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DENABLE_ASSEMBLY=OFF -DENABLE_PIC=ON -DHAVE_PTHREAD=OFF
+            #-DCROSS_COMPILE_ARM=ON
+ 
+ elif [ ${repository} = "yaml-cpp" ]; then
+            # sa8620_build_env_prepared yaml-cpp
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DYAML_BUILD_SHARED_LIBS=ON  -DBUILD_SHARED_LIBS=ON -DYAML_CPP_BUILD_TESTS=OFF -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake 
+#error
+      
+elif [ ${repository} = "abseil-cpp" ]; then
+             # qnx-8155_build_env_prepared abseil-cpp
+            # export CXXFLAGS="-D_XOPEN_SOURCE=600"
+            sed -i '/^add_subdirectory(time)/s/^/#/' absl/CMakeLists.txt
+            export CXXFLAGS="-D_REENTRANT"
+             cd $(mkdir build && echo build)
+             # sed -i '43i#include <limits>' ../absl/synchronization/internal/graphcycles.cc 
+            # sed -i '44i#include <cstdint>' ../absl/synchronization/internal/graphcycles.cc
+            # sed -i 's/size_t stack_size = (std::max(SIGSTKSZ, 65536) + page_mask) & ~page_mask;/size_t stack_size = (std::max(static_cast<int>(SIGSTKSZ), 65536) + page_mask) \& ~page_mask;/g' ../absl/debugging/failure_signal_handler.cc
+             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=False -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DTHREADS_PREFER_PTHREAD_FLAG=OFF -DCMAKE_CXX_FLAGS="${CMAKE_CXX_FLAGS} -D_REENTRANT" -DABSL_RUN_TESTS=OFF -DBUILD_TESTING=OFF
+             #-DCMAKE_CXX_STANDARD=11 -DCMAKE_CXX_STANDARD_REQUIRED=ON 
+             # -DCMAKE_CXX_FLAGS="-Vgcc_ntoaarch64le_cxx -D_XOPEN_SOURCE=600" -DCMAKE_C_FLAGS="-Vgcc_ntoaarch64le -D_XOPEN_SOURCE=600" -DABSL_RUN_TESTS=OFF -DBUILD_TESTING=OFF
+elif [ ${repository} = "benchmark" ]; then
+            #qnx-8155_build_env_prepared benchmark
+            cd $(mkdir build && echo build)
+            sed -i '5i#include <limits>' /apollo/src/benchmark/src/benchmark_register.h
+
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DGOOGLETEST_PATH=${rootPath}/src/gtest -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DBENCHMARK_ENABLE_TESTING=OFF
+
+elif [ ${repository} = "CLI11" ]; then
+            # sa8620_build_env_prepared CLI11
+            cd $(mkdir BUILD && echo BUILD)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake
+elif [ ${repository} = "fastcdr" ]; then
+             # sa8620_build_env_prepared fastcdr
+             cd $(mkdir BUILD && echo BUILD)
+             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake
+#error: code adjust
+  elif [ ${repository} = "gperftools" ]; then
+    	    
+    	    ./autogen.sh
+    	    # export CXXFLAGS="-Dcfree=tc_cfree -Dmallopt=tc_mallopt -D_REENTRANT"
+    	    # export CXXFLAGS="-D_GLIBCXX_USE_CXX11_ABI=0 -D_QNX_SOURCE -DCFREE_RETURNS_INT"
+    	    
+    	    qnx-8155_build_env_prepared gperftools
+    	    ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic --host=$TARGET --enable-libunwind=no CXXFLAGS="-std=gnu++11"
+
+elif [ ${repository} = "libevent" ]; then
+    	  qnx-8155_build_env_prepared adolc
+           cd ../openssl
+           export LDFLAGS="-L${QNX_TARGET}/aarch64le/lib -lsocket -lm"
+           export LIBRARY_PATH=${QNX_TARGET}/aarch64le/lib:$LIBRARY_PATH
+           
+          ./Configure linux-aarch64 no-asm no-async shared --prefix=${release_path}/openssl no-afalgeng no-docs
+           sed -i '/^CNF_EX_LIBS=/s/-ldl//g' Makefile
+           make -j16
+           make install
+           unset LDFLAGS
+           unset LIBRARY_PATH     
+    	    
+    	    cd ../libevent
+    	    # ./autogen.sh -ivf
+    	    qnx-8155_build_env_prepared libevent
+    	    export CFLAGS="-I/apollo/src/output/openssl/include"
+            export LDFLAGS="-L/apollo/src/output/openssl/lib"
+            export LD_LIBRARY_PATH=/apollo/src/output/openssl/lib:$LD_LIBRARY_PATH
+            sed -i '/#include <signal.h>/a #ifndef SA_RESTART\n#define SA_RESTART 0x10000000\n#endif' signal.c
+            # sed -i '1i #include <netinet/in.h>\n#include <sys/socket.h>' util-internal.h
+            # sed -i '/#define evutil_timerclear(tvp)/c #ifndef timerclear\n#define timerclear(tvp) ((tvp)->tv_sec = (tvp)->tv_usec = 0)\n#endif' include/event2/util.h
+            #sed -i '/#include <signal.h>/a #ifndef NSIG\n#define NSIG _NSIG\n#endif' evmap.c
+            #sed -i '/evutil_check_ifaddrs()/{n; s/^/return -1;\n/}' evutil.c 
+
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DEVENT__DISABLE_TESTS=ON -DEVENT__DISABLE_SAMPLES=ON -DOPENSSL_ROOT_DIR=${release_path}/openssl -DOPENSSL_CRYPTO_LIBRARY=${release_path}/openssl/lib -DOPENSSL_INCLUDE_DIR=${release_path}/openssl/include -DOPENSSL_SSL_LIBRARY=${release_path}/openssl/lib -DCMAKE_EXE_LINKER_FLAGS="-lsocket"
+
+    	   # ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic --host=$TARGET --disable-getifaddrs --disable-clock-gettime --with-openssl CFLAGS="-D_POSIX_C_SOURCE=200809L -D_QNX_SOURCE" --disable-samples --disable-tests
+
+elif [ ${repository} = "ncurses" ]; then
+    	    # export CFLAGS="$CFLAGS -D_POSIX_C_SOURCE=200809L -D_XOPEN_SOURCE=600"
+    	    qnx-8155_build_env_prepared ncurses
+    	    # unset CFLAGS CPPFLAGS
+            # export CFLAGS="-D__QNXNTO__ -D__aarch64__ -D_POSIX_C_SOURCE=200809L"
+    	    #export CFLAGS="$CFLAGS -D_POSIX_C_SOURCE=200809L"
+    	    sudo sed -i '/#error termio\/termios incompatibility/d' /apollo/src/sdp/target/qnx7/usr/include/sys/termio.h
+            sudo sed -i 's/NCC/32/g' /apollo/src/sdp/target/qnx7/usr/include/sys/termio.h
+    	    ./configure --prefix=${release_path}/${repository} --with-shared --with-pic --host=$TARGET --disable-termio --without-ada
+ elif [ ${repository} = "thrift" ]; then
+    	    
+            cd ../boost
+            sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
+            ./bootstrap.sh --show-libraries
+            ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
+            sed -i 's/using gcc/using qcc : : qcc --sysroot=\/apollo\/src\/sdp\/target\/qnx7  : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi <architecture>arm  <target-os>qnxnto /g' project-config.jam
+            sed -i 's/project : default-build <toolset>gcc ;/project : default-build <toolset>qcc ; /g' project-config.jam    
+            sed -i '41s/QCC/qcc/' tools/build/src/tools/qcc.jam
+    
+            qnx-8155_build_env_prepared boost
+            ./b2 toolset=qcc target-os=qnxnto architecture=arm address-model=64 abi=aapcs binary-format=elf link=shared variant=release threading=multi --sysroot=$QNX_TARGET --without-graph_parallel --without-mpi  cxxflags="-Vgcc/5.4.0,gcc_ntoaarch64le -Y_cxx -Wc,-std=gnu++17 -D_LITTLE_ENDIAN" linkflags="-Vgcc/5.4.0,gcc_ntoaarch64le -Y_cxx -lang-c++"  install -j16 --prefix=${release_path}/boost --without-log --without-container --without-python
+  
+           qnx-8155_build_env_prepared adolc
+           cd ../openssl
+           export LDFLAGS="-L${QNX_TARGET}/aarch64le/lib -lsocket -lm"
+           export LIBRARY_PATH=${QNX_TARGET}/aarch64le/lib:$LIBRARY_PATH
+           
+          ./Configure linux-aarch64 no-asm no-async shared --prefix=${release_path}/openssl no-afalgeng no-docs
+           sed -i '/^CNF_EX_LIBS=/s/-ldl//g' Makefile
+           make -j16
+           make install
+           unset LDFLAGS
+           unset LIBRARY_PATH     
+    	    
+    	    cd ../libevent
+    	    # ./autogen.sh -ivf
+    	    qnx-8155_build_env_prepared libevent
+    	    export CFLAGS="-I/apollo/src/output/openssl/include"
+            export LDFLAGS="-L/apollo/src/output/openssl/lib"
+            export LD_LIBRARY_PATH=/apollo/src/output/openssl/lib:$LD_LIBRARY_PATH
+            sed -i '/#include <signal.h>/a #ifndef SA_RESTART\n#define SA_RESTART 0x10000000\n#endif' signal.c
+            # sed -i '1i #include <netinet/in.h>\n#include <sys/socket.h>' util-internal.h
+            # sed -i '/#define evutil_timerclear(tvp)/c #ifndef timerclear\n#define timerclear(tvp) ((tvp)->tv_sec = (tvp)->tv_usec = 0)\n#endif' include/event2/util.h
+            #sed -i '/#include <signal.h>/a #ifndef NSIG\n#define NSIG _NSIG\n#endif' evmap.c
+            #sed -i '/evutil_check_ifaddrs()/{n; s/^/return -1;\n/}' evutil.c 
+
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/libevent -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DEVENT__DISABLE_TESTS=ON -DEVENT__DISABLE_SAMPLES=ON -DOPENSSL_ROOT_DIR=${release_path}/openssl -DOPENSSL_CRYPTO_LIBRARY=${release_path}/openssl/lib -DOPENSSL_INCLUDE_DIR=${release_path}/openssl/include -DOPENSSL_SSL_LIBRARY=${release_path}/openssl/lib -DCMAKE_EXE_LINKER_FLAGS="-lsocket" 
+
+            make -j16
+            make install
+           
+            cd ../../thrift
+            #sudo apt-get update
+            #sudo apt-get install flex byacc build-essential -y
+            #which bison
+            #bison --version
+            #./bootstrap.sh
+    	    
+            #./configure --prefix=${release_path}/${repository} --with-openssl=${release_path}/openssl --with-libevent=${release_path}/libevent --with-boost=${release_path}/boost --with-cpp=yes --with-nodejs=no --with-python=no --with-py3=no  --enable-tests=no --enable-shared --enable-static=no --with-pi --host=$TARGET -DBISON_EXECUTABLE=/usr/bin/bison
+            sed -i '19i#ifndef AI_ADDRCONFIG\n#define AI_ADDRCONFIG 0\n#endif\n#ifndef AI_V4MAPPED\n#define AI_V4MAPPED 0\n#endif' lib/cpp/src/thrift/transport/TSocket.cpp
+            sed -i '19i#ifndef AI_ADDRCONFIG\n#define AI_ADDRCONFIG 0\n#endif\n#ifndef AI_V4MAPPED\n#define AI_V4MAPPED 0\n#endif' lib/cpp/src/thrift/transport/TSocketUtils.h
+            sed -i 's/pthread//g' lib/cpp/CMakeLists.txt
+            cd $(mkdir BUILD && echo BUILD)
+            # cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/ ${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DOPENSSL_ROOT_DIR=${release_path}/openssl -DOPENSSL_CRYPTO_LIBRARY=${release_path}/openssl/lib -DOPENSSL_INCLUDE_DIR=${release_path}/openssl/include -DOPENSSL_SSL_LIBRARY=${release_path}/openssl/lib 
+            
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -Wno-dev -DBoost_INCLUDE_DIR=${release_path}/boost/include -DBoost_ROOT=${release_path}/boost -DBUILD_TESTING=OFF -DBUILD_PYTHON=OFF -DBUILD_NODEJS=OFF -DBUILD_CPP=ON -DBUILD_JAVA=OFF -DBUILD_C_GLIB=ON -DBUILD_JAVASCRIPT=OFF -DOPENSSL_ROOT_DIR=${release_path}/openssl -DOPENSSL_CRYPTO_LIBRARY=${release_path}/openssl/lib/libcrypto.so.3 -DOPENSSL_INCLUDE_DIR=${release_path}/openssl/include -DOPENSSL_SSL_LIBRARY=${release_path}/openssl/lib/libssl.so.3 -DBUILD_COMPILER=OFF
+
+
+            
+elif [ ${repository} = "uuid" ]; then
+             
+             sudo apt-get update
+             sudo apt install autoconf automake libtool
+             sudo ln -s /usr/bin/aclocal /usr/bin/aclocal-1.13
+             sudo ln -s /usr/bin/automake /usr/bin/automake-1.13
+             autoscan
+             aclocal
+             autoconf
+             automake --add-missing
+             sleep 2s
+             qnx-8155_build_env_prepared uuid
+             export CFLAGS='-Wno-implicit-function-declaration'
+             sed -i '16d' randutils.c
+            ./configure --prefix=${release_path}/${repository} --host=$TARGET --enable-shared=yes --build x86_64-linux-gnu --with-pic
+            autoreconf -ivf
+elif [ ${repository} = "json" ]; then
+            cd $(mkdir build && echo build)
+            qnx-8155_build_env_prepared json
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DJSON_BuildTests=OFF -DJSON_MultipleHeaders=ON
+    	                          
 else
     echo "test"
 fi
@@ -386,7 +618,9 @@ make install $ARGUMENTS_INSTALL
 if [ ${repository} != "nanopb" ] && [ ${repository} != "qpOASES" ]; then
     echo "Remove all symbols not needed by relocations..." 
     $STRIP --strip-unneeded ${release_path}/${repository}/lib/*.so*
-    $STRIP --strip-unneeded ${release_path}/${repository}/lib64/*.so*
+    if [ -d ${release_path}/${repository}/lib64 ]; then
+        $STRIP --strip-unneeded ${release_path}/${repository}/lib64/*.so*
+    fi
 fi
 
 
