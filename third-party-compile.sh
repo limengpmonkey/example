@@ -518,7 +518,7 @@ function j6e_platform_build(){
             
             echo "alias asm_sources : "asm/make_arm64_aapcs_elf_gas.S" ;" >> ./libs/context/build/Jamfile.v2
             j6e_build_env_prepared
-            ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared threading=multi variant=release --without-graph_parallel --without-mpi install -j16
+            ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared threading=multi variant=release --without-graph_parallel --without-mpi --without-coroutine --without-fiber --without-context install -j16
         elif [ ${repository} = "cereal" ]; then
             cd $(mkdir build && echo build)
            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -DBUILD_TESTS=OFF -DSKIP_PERFORMANCE_COMPARISON=ON   
@@ -530,6 +530,21 @@ function j6e_platform_build(){
          elif [ ${repository} = "gflags" ]; then
            cd $(mkdir build && echo build)
            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+         elif [ ${repository} = "gtsam" ]; then
+             cd ../boost
+             sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
+            ./bootstrap.sh --show-libraries
+            ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
+            sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/appsdk\/toolchain\/arm-gnu-toolchain-12.2.rel1-x86_64-aarch64-none-linux-gnu\/bin\/aarch64-none-linux-gnu-gcc : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
+            
+            echo "alias asm_sources : "asm/make_arm64_aapcs_elf_gas.S" ;" >> ./libs/context/build/Jamfile.v2
+            j6e_build_env_prepared
+            ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared threading=multi variant=release --without-graph_parallel --without-mpi install -j16
+            
+            cd ../gtsam
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DGTSAM_WITH_TBB=OFF -DBOOST_ROOT=${release_path}/boost -DBOOST_INCLUDEDIR=${release_path}/boost/include -DBOOST_LIBRARYDIR=${release_path}/boost/lib -DBoost_NO_SYSTEM_PATHS=ON -DBoost_NO_BOOST_CMAKE=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -DCMAKE_CXX_FLAGS="-march=armv8-a" -DGTSAM_BUILD_WITH_MARCH_NATIVE=OFF
+            
         elif [ ${repository} = "glog" ]; then
            cd ../gflags
            cd $(mkdir build && echo build)
@@ -662,6 +677,7 @@ function j6e_platform_build(){
            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
        
        elif [ ${repository} = "libzmq" ]; then
+           j6e_build_env_prepared
            ./autogen.sh -fi
            ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic --host=$TARGET --disable-Werror
        
@@ -744,7 +760,7 @@ function j6e_platform_build(){
             cd ../vsomeip
             cd $(mkdir build && echo build)
             
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBOOST_ROOT=${release_path}/boost -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake  -DCMAKE_CXX_FLAGS="-Wno-stringop-overflow"
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBOOST_ROOT=${release_path}/boost -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake  -DCMAKE_CXX_FLAGS="-Wno-stringop-overflow" -DGTEST_ROOT=${rootPath}/src/gtest
             #-DCMAKE_CXX_FLAGS="-Wno-error=stringop-overflow"
             
          elif [ ${repository} = "x264" ]; then
@@ -777,12 +793,12 @@ function j6e_platform_build(){
     	    cd ../ColPack
     	    j6e_build_env_prepared
     	    autoreconf -vif
-           ./configure --prefix=${release_path}/ColPack --enable-shared=yes --host=aarch64-none-linux-gnu 
+           ./configure --prefix=${release_path}/${repository} --enable-shared=yes --host=aarch64-none-linux-gnu 
             make -j4
             make install
             
             cd ../${repository}
-            ./configure ac_cv_func_malloc_0_nonnull=yes ac_cv_func_realloc_0_nonnull=yes --prefix=${release_path}/${repository} --with-colpack=${release_path}/ColPack --enable-shared=yes --with-pic --host=aarch64-none-linux-gnu 
+            ./configure ac_cv_func_malloc_0_nonnull=yes ac_cv_func_realloc_0_nonnull=yes --prefix=${release_path}/${repository} --with-colpack=${release_path}/ColPack --enable-shared=yes --with-pic --host=aarch64-none-linux-gnu --enable-sparse
           
           elif [ ${repository} = "benchmark" ]; then
             cd $(mkdir build && echo build)
@@ -838,7 +854,7 @@ function j6e_platform_build(){
     	 elif [ ${repository} = "thrift" ]; then
     	    
     	    cd ../boost
-             sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
+            sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
             ./bootstrap.sh --show-libraries
             ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
             sed -i 's/using gcc/using gcc : aarch64 : \/apollo\/src\/appsdk\/toolchain\/arm-gnu-toolchain-12.2.rel1-x86_64-aarch64-none-linux-gnu\/bin\/aarch64-none-linux-gnu-gcc : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi /g' project-config.jam
@@ -870,6 +886,7 @@ function j6e_platform_build(){
            cd ../thrift
            sudo apt-get update
            sudo apt-get install -y bison flex byacc build-essential
+            export LD_LIBRARY_PATH=${release_path}/openssl/lib64:$LD_LIBRARY_PATH
     	    ./bootstrap.sh
     	    # ./configure --prefix=${release_path}/${repository} --enable-shared --with-pic --host=aarch64-none-linux-gnu
     	    ./configure --prefix=${release_path}/${repository} --with-openssl=${release_path}/openssl --with-libevent=${release_path}/libevent --with-boost=${release_path}/boost --with-cpp=yes --with-nodejs=no --with-python=no --with-py3=no  --enable-tests=no --enable-shared --enable-static=no --with-pi --host=aarch64-none-linux-gnu
@@ -936,7 +953,7 @@ function sa8620_platform_build(){
            echo "alias asm_sources : "asm/make_arm64_aapcs_elf_gas.S" ;" >> ./libs/context/build/Jamfile.v2
             
             sa8620_build_env_prepared boost
-           ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared variant=release threading=multi --without-graph_parallel --without-mpi install -j16
+           ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared variant=release threading=multi --without-graph_parallel --without-mpi --without-coroutine --without-fiber --without-context install -j16
         elif [ ${repository} = "cereal" ]; then
             sa8620_build_env_prepared cereal         
             cd $(mkdir build && echo build)
@@ -1224,12 +1241,12 @@ function sa8620_platform_build(){
     	    cd ../ColPack
     	    sa8620_build_env_prepared adolc
     	    autoreconf -vif
-           ./configure --prefix=${release_path}/ColPack --enable-shared=yes --host=$TARGET
+           ./configure --prefix=${release_path}/${repository} --enable-shared=yes --host=$TARGET
             make -j4
             make install
             
             cd ../${repository}
-            ./configure ac_cv_func_malloc_0_nonnull=yes ac_cv_func_realloc_0_nonnull=yes --prefix=${release_path}/${repository} --with-colpack=${release_path}/ColPack --enable-shared=yes --with-pic --host=$TARGET 
+            ./configure ac_cv_func_malloc_0_nonnull=yes ac_cv_func_realloc_0_nonnull=yes --prefix=${release_path}/${repository} --with-colpack=${release_path}/ColPack --enable-shared=yes --with-pic --host=$TARGET --enable-sparse
           
           elif [ ${repository} = "benchmark" ]; then
             sa8620_build_env_prepared benchmark
@@ -1648,6 +1665,10 @@ function linux_platform_build(){
 	     # cd ../../Fast-RTPS
             cd $(mkdir build_source111 && echo build_source111)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DTHIRDPARTY=ON -DCMAKE_CXX_STANDARD=11
+         elif [ ${repository} = "json" ]; then
+            cd $(mkdir build && echo build)
+
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DJSON_BuildTests=OFF -DJSON_MultipleHeaders=ON
        else
           echo "test"
        
@@ -1704,7 +1725,23 @@ function package_rule()
         rm -rf ./lib/*.a
         rm -rf ./lib64/*.a
     fi
+    
+    if [ ${repo_name} == "adolc" ]; then
+        
+        mv lib64/* lib/ && rmdir lib64
+        rm -rf examples
+    fi
+    
     rm -rf share
+    
+     if [ ${repo_name} == "json" ] \
+         || [ ${repo_name} == "eigen" ] \
+         || [ ${repo_name} == "gtsam" ] \
+         || [ ${repo_name} == "abseil-cpp" ] \
+         || [ ${repo_name} == "ceres-solver" ] \
+         || [ ${repo_name} == "gtest" ]; then
+        return
+    fi 
     
     #include handle
     target_dir="include"
@@ -1748,7 +1785,7 @@ function platform_package(){
      if [[ $SOC != "linux" ]]; then
          tar_name=$1_${OS}-${SOC}_${VERSION}_${time}.tar.gz
      else
-         tar_name=$1_${OS}-${SOC}_${VERSION}_${time}.tar.gz
+         tar_name=$1_${OS}_${VERSION}_${time}.tar.gz
      fi
      cd ${rootPath}/src/output
      rm -rf $tar_name

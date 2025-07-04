@@ -69,12 +69,14 @@ qnx-8155_build_env_prepared()
     export RANLIB=${qnx_COMPILE_TOOLCHAIN}/aarch64-unknown-nto-qnx7.0.0-ranlib
     export OBJCOPY=${qnx_COMPILE_TOOLCHAIN}/aarch64-unknown-nto-qnx7.0.0-objcopy
     export OBJDUMP=${qnx_COMPILE_TOOLCHAIN}/aarch64-unknown-nto-qnx7.0.0-objump
-    export READELF=${qnx_COMPILE_TOOLCHAIN}/aarch64-unknown-nto-qnx7.0.0-ar
+    export READELF=${qnx_COMPILE_TOOLCHAIN}/aarch64-unknown-nto-qnx7.0.0-readelf
     export AR=${qnx_COMPILE_TOOLCHAIN}/aarch64-unknown-nto-qnx7.0.0-ar
     export NM=${qnx_COMPILE_TOOLCHAIN}/aarch64-unknown-nto-qnx7.0.0-nm
     
     export LD_LIBRARY_PATH=${qnx_ROOT}/target/qnx7/aarch64le/lib:${qnx_ROOT}/target/qnx7/aarch64le/usr/lib:$LD_LIBRARY_PATH
        #cp ${sa8620_ROOT}/sysroots/aarch64-oe-linux/lib/ld-linux-aarch64.so.1 /lib/ld-linux-aarch64.so.1
+       mkdir -p /usr/lib
+       sudo cp /apollo/3rdparty/source/qnx/sdp/target/qnx7/aarch64le/usr/lib/ldqnx-64.so.2 /usr/lib/
     export PATH=$PATH:${qnx_COMPILE_TOOLCHAIN}
     
     export CFLAGS="-fPIC"
@@ -116,8 +118,13 @@ elif [ ${repository} = "boost" ]; then
  ./b2 toolset=qcc target-os=qnxnto architecture=arm address-model=64 abi=aapcs binary-format=elf link=shared variant=release threading=multi --sysroot=$QNX_TARGET --without-graph_parallel --without-mpi  cxxflags="-Vgcc/5.4.0,gcc_ntoaarch64le -Y_cxx -Wc,-std=gnu++17 -D_LITTLE_ENDIAN" linkflags="-Vgcc/5.4.0,gcc_ntoaarch64le -Y_cxx -lang-c++"  install -j16 --prefix=${release_path}/${repository} --without-log --without-container --without-python
  
 elif [ ${repository} = "cereal" ]; then        
-    cd $(mkdir build && echo build)
-    cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DBUILD_TESTS=OFF -DSKIP_PERFORMANCE_COMPARISON=ON
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DBUILD_TESTS=OFF -DSKIP_PERFORMANCE_COMPARISON=ON
+
+elif [ ${repository} = "civetweb" ]; then
+            qnx-8155_build_env_prepared civetweb
+            cd $(mkdir BUILD && echo BUILD)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCIVETWEB_BUILD_TESTING=OFF -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DCMAKE_SYSTEM_PROCESSOR=aarch64
     
 elif [ ${repository} = "eigen" ]; then
             cd $(mkdir build && echo build)
@@ -347,7 +354,10 @@ elif [ ${repository} = "zlib" ]; then
             qnx-8155_build_env_prepared zlib
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake
-            
+
+elif [ ${repository} = "fmt" ]; then
+             cd $(mkdir BUILD && echo BUILD)
+             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake
 elif [ ${repository} = "mozjpeg" ]; then
             qnx-8155_build_env_prepared mozjpeg
             cd ../zlib
@@ -359,16 +369,20 @@ elif [ ${repository} = "mozjpeg" ]; then
             cd ../../libpng
             cd $(mkdir build && echo build)
             export CFLAGS="-I${release_path}/zlib/include"
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/libpng -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DZLIB_LIBRARY=${release_path}/zlib/lib/libz.so -DCMAKE_EXE_LINKER_FLAGS="-lm -lgcc" -DCMAKE_MAKE_PROGRAM=make
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/libpng -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DZLIB_LIBRARY=${release_path}/zlib/lib/libz.so -DCMAKE_EXE_LINKER_FLAGS="-lm -lgcc" -DCMAKE_MAKE_PROGRAM=make -DPNG_STATIC=OFF
             make -j4
             make install
             
             cd ../../mozjpeg
+            export AS=$CC
+            export CFLAGS="-I${release_path}/zlib/include -I${release_path}/libpng/include"
             cd $(mkdir build && echo build)            
-            export CMAKE_LIBRARY_PATH=${release_path}/libpng/lib:$CMAKE_LIBRARY_PATH
-            export CMAKE_INCLUDE_PATH=${release_path}/libpng/include:$CMAKE_INCLUDE_PATH
-
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DZLIB_LIBRARY=${release_path}/zlib/lib/libz.so -DZLIB_INCLUDE_DIR=${release_path}/zlib/include -DPNG_LIBRARY=${release_path}/libpng/lib/libpng.so -DPNG_PNG_INCLUDE_DIR=${release_path}/libpng/include/libpng16 -DZLIB_ROOT=${release_path}/zlib -DPNG_ROOT=${release_path}/libpng -Wno-dev -DCMAKE_FIND_ROOT_PATH=/apollo/src
+            #export CMAKE_LIBRARY_PATH=${release_path}/zlib/lib:${release_path}/libpng/lib:$CMAKE_LIBRARY_PATH
+            # export CMAKE_INCLUDE_PATH=${release_path}/zlib/include:${release_path}/libpng/include:$CMAKE_INCLUDE_PATH
+            export LDFLAGS="-L${release_path}/zlib/lib/ -L${release_path}/libpng/lib/"
+            export LD_LIBRARY_PATH=/apollo/src/output/zlib/lib:/apollo/src/output/libpng/lib:$LD_LIBRARY_PATH
+            export CMAKE_LIBRARY_PATH=$LD_LIBRARY_PATH
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DZLIB_LIBRARY=${release_path}/zlib/lib/ligz.so -DZLIB_INCLUDE_DIR=${release_path}/zlib/include -DPNG_LIBRARY=${release_path}/libpng/lib/libpng.so -DPNG_PNG_INCLUDE_DIR=${release_path}/libpng/include/libpng16 -DZLIB_ROOT=${release_path}/zlib -DPNG_ROOT=${release_path}/libpng -Wno-dev -DCMAKE_FIND_ROOT_PATH=${release_path} -DCMAKE_ASM_COMPILER=/apollo/src/sdp/host/linux/x86_64/usr/bin/qcc -DENABLE_STATIC=OFF
             
 elif [ ${repository} = "nanopb" ]; then
             qnx-8155_build_env_prepared nanopb
@@ -448,13 +462,13 @@ elif [ ${repository} = "x265" ]; then
             # sa8620_build_env_prepared yaml-cpp
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DYAML_BUILD_SHARED_LIBS=ON  -DBUILD_SHARED_LIBS=ON -DYAML_CPP_BUILD_TESTS=OFF -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake 
-#error
+
       
 elif [ ${repository} = "abseil-cpp" ]; then
              # qnx-8155_build_env_prepared abseil-cpp
             # export CXXFLAGS="-D_XOPEN_SOURCE=600"
-            sed -i '/^add_subdirectory(time)/s/^/#/' absl/CMakeLists.txt
-            export CXXFLAGS="-D_REENTRANT"
+            # sed -i '/^add_subdirectory(time)/s/^/#/' absl/CMakeLists.txt
+            # export CXXFLAGS="-D_REENTRANT"
              cd $(mkdir build && echo build)
              # sed -i '43i#include <limits>' ../absl/synchronization/internal/graphcycles.cc 
             # sed -i '44i#include <cstdint>' ../absl/synchronization/internal/graphcycles.cc
@@ -607,7 +621,26 @@ elif [ ${repository} = "json" ]; then
             cd $(mkdir build && echo build)
             qnx-8155_build_env_prepared json
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DJSON_BuildTests=OFF -DJSON_MultipleHeaders=ON
-    	                          
+
+elif [ ${repository} = "tinyxml2" ]; then
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DYAML_BUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake 
+
+elif [ ${repository} = "sqlite" ]; then
+             qnx-8155_build_env_prepared sqlite
+             cd ../tcl8.6.0/unix
+             export tcl_cv_strtod_buggy=1
+             export ac_cv_func_strtod=yes
+             
+             ./configure --prefix=${release_path}/tcl --enable-shared --with-pic --disable-symbols CFLAGS="-fPIC" --host=$TARGET
+             sed -i 's/-ldl//g' Makefile
+             # 
+            make -j4 
+            make install
+            
+            cd ../../sqlite
+            ./configure --prefix=${release_path}/${repository} --enable-shared --with-pic --host=$TARGET  --with-tcl=${release_path}/tcl/lib --enable-static=no --disable-editline   
+         
 else
     echo "test"
 fi
