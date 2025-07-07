@@ -1728,7 +1728,7 @@ function package_rule()
     
     if [ ${repo_name} == "adolc" ]; then
         
-        mv lib64/* lib/ && rmdir lib64
+        mv lib64/* ./lib/ && rmdir lib64
         rm -rf examples
     fi
     

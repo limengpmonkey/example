@@ -140,12 +140,12 @@ elif [ ${repository} = "adolc" ]; then
             qnx-8155_build_env_prepared adolc
             cd ../ColPack
     	    autoreconf -vif
-           ./configure --prefix=${release_path}/ColPack --enable-shared=yes --host=$TARGET
+           ./configure --prefix=${release_path}/${repository} --enable-shared=yes --host=$TARGET
             make -j4
             make install
             
             cd ../${repository}
-            ./configure ac_cv_func_malloc_0_nonnull=yes ac_cv_func_realloc_0_nonnull=yes --prefix=${release_path}/${repository} --with-colpack=${release_path}/ColPack --enable-shared=yes --with-pic --host=$TARGET
+            ./configure ac_cv_func_malloc_0_nonnull=yes ac_cv_func_realloc_0_nonnull=yes --prefix=${release_path}/${repository} --with-colpack=${release_path}/${repository} --enable-shared=yes --with-pic --host=$TARGET
 
 elif [ ${repository} = "glog" ]; then
            cd ../gflags
