@@ -1732,6 +1732,12 @@ function package_rule()
         rm -rf examples
     fi
     
+    if [ ${repo_name} == "openssl" ]; then
+        
+        mv lib lib64
+        rm -rf examples
+    fi
+    
     rm -rf share
     
      if [ ${repo_name} == "json" ] \

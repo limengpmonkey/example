@@ -13,7 +13,7 @@ set(CMAKE_CXX_COMPILER ${QNX_HOST}/usr/bin/q++)
 set(CMAKE_CXX_COMPILER_TARGET gcc_ntoaarch64le_cxx)
 
 set(CMAKE_C_FLAGS_INIT "-Vgcc/5.4.0,gcc_ntoaarch64le")
-set(CMAKE_CXX_FLAGS_INIT "-Vgcc/5.4.0,gcc_ntoaarch64le -lang-c++")
+set(CMAKE_CXX_FLAGS_INIT "-Vgcc/5.4.0,gcc_ntoaarch64le_cxx")
 
 
 set(CMAKE_SYSROOT $ENV{QNX_TARGET})
