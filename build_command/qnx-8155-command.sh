@@ -463,7 +463,7 @@ elif [ ${repository} = "x265" ]; then
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DYAML_BUILD_SHARED_LIBS=ON  -DBUILD_SHARED_LIBS=ON -DYAML_CPP_BUILD_TESTS=OFF -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake 
 
-      
+ #error     
 elif [ ${repository} = "abseil-cpp" ]; then
              # qnx-8155_build_env_prepared abseil-cpp
             # export CXXFLAGS="-D_XOPEN_SOURCE=600"
@@ -473,7 +473,7 @@ elif [ ${repository} = "abseil-cpp" ]; then
              # sed -i '43i#include <limits>' ../absl/synchronization/internal/graphcycles.cc 
             # sed -i '44i#include <cstdint>' ../absl/synchronization/internal/graphcycles.cc
             # sed -i 's/size_t stack_size = (std::max(SIGSTKSZ, 65536) + page_mask) & ~page_mask;/size_t stack_size = (std::max(static_cast<int>(SIGSTKSZ), 65536) + page_mask) \& ~page_mask;/g' ../absl/debugging/failure_signal_handler.cc
-             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=False -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DTHREADS_PREFER_PTHREAD_FLAG=OFF -DCMAKE_CXX_FLAGS="${CMAKE_CXX_FLAGS} -D_REENTRANT" -DABSL_RUN_TESTS=OFF -DBUILD_TESTING=OFF
+             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=False -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DTHREADS_PREFER_PTHREAD_FLAG=OFF -DCMAKE_CXX_FLAGS="${CMAKE_CXX_FLAGS} -D_REENTRANT" -DABSL_RUN_TESTS=OFF -DBUILD_TESTING=OFF -DCMAKE_CXX_STANDARD=17
              #-DCMAKE_CXX_STANDARD=11 -DCMAKE_CXX_STANDARD_REQUIRED=ON 
              # -DCMAKE_CXX_FLAGS="-Vgcc_ntoaarch64le_cxx -D_XOPEN_SOURCE=600" -DCMAKE_C_FLAGS="-Vgcc_ntoaarch64le -D_XOPEN_SOURCE=600" -DABSL_RUN_TESTS=OFF -DBUILD_TESTING=OFF
 elif [ ${repository} = "benchmark" ]; then
@@ -640,6 +640,66 @@ elif [ ${repository} = "sqlite" ]; then
             
             cd ../../sqlite
             ./configure --prefix=${release_path}/${repository} --enable-shared --with-pic --host=$TARGET  --with-tcl=${release_path}/tcl/lib --enable-static=no --disable-editline   
+
+elif [ ${repository} = "proj" ]; then
+            # sqlite version need align with host (usually linux) 
+            echo "dependence build openssl..."
+    	    qnx-8155_build_env_prepared adolc
+            cd ../openssl
+            export LDFLAGS="-L${QNX_TARGET}/aarch64le/lib -lsocket -lm"
+            export LIBRARY_PATH=${QNX_TARGET}/aarch64le/lib:$LIBRARY_PATH
+           
+            ./Configure linux-aarch64 no-asm no-async shared --prefix=${release_path}/openssl no-afalgeng no-docs
+            sed -i '/^CNF_EX_LIBS=/s/-ldl//g' Makefile
+            make -j16
+            make install
+            unset LDFLAGS
+            unset LIBRARY_PATH
+            qnx-8155_build_env_prepared curl
+            cd ../curl
+            ./buildconf -fi
+            ./configure --prefix=${release_path}/curl --with-ssl=${release_path}/openssl  --enable-shared --enable-static=no --host=$TARGET --enable-http LDFLAGS="-Wl,-rpath-link,${release_path}/openssl/lib" CPPFLAGS="-I$QNX_TARGET/usr/include"
+            make -j16
+            make install
+          
+            echo "dependence build sqlite..."
+            qnx-8155_build_env_prepared adolc
+            cd ../tcl8.6.0/unix
+            export tcl_cv_strtod_buggy=1
+            export ac_cv_func_strtod=yes
+             
+            ./configure --prefix=${release_path}/tcl --enable-shared --with-pic --disable-symbols CFLAGS="-fPIC" --host=$TARGET
+            sed -i 's/-ldl//g' Makefile
+            make -j4 
+            make install
+            
+            cd ../../sqlite
+            ./configure --prefix=${release_path}/sqlite --enable-static --host=$TARGET  --with-tcl=${release_path}/tcl/lib --enable-static=no --disable-editline 
+            make -j16
+            make install
+                  
+            echo "dependence build libtiff..."
+            export LDFLAGS="-lm"
+            cd ../libtiff
+            cd $(mkdir BUILD && echo BUILD)
+            qnx-8155_build_env_prepared libtiff
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/libtiff -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake
+
+            make -j4
+            make install
+            unset LDFLAGS
+
+            echo "building PROJ...."
+            qnx-8155_build_env_prepared proj
+            # export LDFLAGS="-ldl"
+            cd ../../proj
+            # sed -i 's/-ldl//g' ./src/lib_proj.cmake
+            sed -i '400s/.*/if(DL_LIB)/' ./src/lib_proj.cmake
+            export CMAKE_PREFIX_PATH=${release_path}/sqlite/bin/sqlite3:$CMAKE_PREFIX_PATH
+            cd $(mkdir build && echo build)
+            ls  /usr/lib/ldqnx-64.so.2
+            cmake .. -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DEXE_SQLITE3=${release_path}/sqlite/bin/sqlite3 -DSQLITE3_INCLUDE_DIR=${release_path}/sqlite/include -DSQLITE3_LIBRARY=${release_path}/sqlite/lib/libsqlite3.so -DCURL_INCLUDE_DIR=${release_path}/curl/include -DCURL_LIBRARY=${release_path}/curl/lib/libcurl.so  -DTIFF_INCLUDE_DIR=${release_path}/libtiff/include -DTIFF_LIBRARY_RELEASE=${release_path}/libtiff/lib/libtiff.so -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DAPPLE=False
+            #cmake .. -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DEXE_SQLITE3=${rootPath}/src/sdp/target/qnx7/aarch64le/usr/bin/sqlite3 -DSQLITE3_INCLUDE_DIR=${rootPath}/src/sdp/target/qnx7/usr/include -DSQLITE3_LIBRARY=${rootPath}/src/sdp/target/qnx7/aarch64le/usr/lib/libsqlite3.so -DCURL_INCLUDE_DIR=${release_path}/curl/include -DCURL_LIBRARY=${release_path}/curl/lib/libcurl.so  -DTIFF_INCLUDE_DIR=${release_path}/libtiff/include -DTIFF_LIBRARY_RELEASE=${release_path}/libtiff/lib/libtiff.so -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DAPPLE=False
          
 else
     echo "test"
