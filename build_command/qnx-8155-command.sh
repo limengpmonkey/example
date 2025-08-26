@@ -124,7 +124,7 @@ elif [ ${repository} = "cereal" ]; then
 elif [ ${repository} = "civetweb" ]; then
             qnx-8155_build_env_prepared civetweb
             cd $(mkdir BUILD && echo BUILD)
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCIVETWEB_BUILD_TESTING=OFF -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DCMAKE_SYSTEM_PROCESSOR=aarch64
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCIVETWEB_BUILD_TESTING=OFF -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DCMAKE_SYSTEM_PROCESSOR=aarch64le -DCIVETWEB_ENABLE_CXX=ON -DCIVETWEB_ENABLE_WEBSOCKETS=ON
     
 elif [ ${repository} = "eigen" ]; then
             cd $(mkdir build && echo build)
@@ -700,6 +700,36 @@ elif [ ${repository} = "proj" ]; then
             ls  /usr/lib/ldqnx-64.so.2
             cmake .. -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DEXE_SQLITE3=${release_path}/sqlite/bin/sqlite3 -DSQLITE3_INCLUDE_DIR=${release_path}/sqlite/include -DSQLITE3_LIBRARY=${release_path}/sqlite/lib/libsqlite3.so -DCURL_INCLUDE_DIR=${release_path}/curl/include -DCURL_LIBRARY=${release_path}/curl/lib/libcurl.so  -DTIFF_INCLUDE_DIR=${release_path}/libtiff/include -DTIFF_LIBRARY_RELEASE=${release_path}/libtiff/lib/libtiff.so -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DAPPLE=False
             #cmake .. -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DEXE_SQLITE3=${rootPath}/src/sdp/target/qnx7/aarch64le/usr/bin/sqlite3 -DSQLITE3_INCLUDE_DIR=${rootPath}/src/sdp/target/qnx7/usr/include -DSQLITE3_LIBRARY=${rootPath}/src/sdp/target/qnx7/aarch64le/usr/lib/libsqlite3.so -DCURL_INCLUDE_DIR=${release_path}/curl/include -DCURL_LIBRARY=${release_path}/curl/lib/libcurl.so  -DTIFF_INCLUDE_DIR=${release_path}/libtiff/include -DTIFF_LIBRARY_RELEASE=${release_path}/libtiff/lib/libtiff.so -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DAPPLE=False
+
+elif [[ ${repository} == "aws-sdk-cpp" ]]; then
+            qnx-8155_build_env_prepared aws-sdk-cpp
+            cd ../zlib
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/zlib -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake
+            make -j4
+            make install
+             
+            cd ../../openssl
+            qnx-8155_build_env_prepared adolc
+            export LDFLAGS="-L${QNX_TARGET}/aarch64le/lib -lsocket -lm"
+            export LIBRARY_PATH=${QNX_TARGET}/aarch64le/lib:$LIBRARY_PATH
+           
+            ./Configure linux-aarch64 no-asm no-async shared --prefix=${release_path}/openssl no-afalgeng no-docs
+            sed -i '/^CNF_EX_LIBS=/s/-ldl//g' Makefile
+            make -j16
+            make install
+            unset LDFLAGS
+            unset LIBRARY_PATH
+            qnx-8155_build_env_prepared curl
+            cd ../curl
+           ./buildconf -fi
+           ./configure --prefix=${release_path}/curl --with-ssl --with-ssl=${release_path}/openssl  --enable-shared --enable-static=no --host=$TARGET --enable-http
+            make -j16
+            make install
+           
+            cd ../aws-sdk-cpp
+            cd $(mkdir build && echo build)
+            cmake .. -DBUILD_ONLY="core;s3;kms;s3-encryption" -DBUILD_SHARED_LIBS=ON -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_PREFIX_PATH=${release_path} -DENABLE_TESTING=OFF -DCURL_LIBRARY=${release_path}/curl/lib/libcurl.so  -DCURL_INCLUDE_DIR=${release_path}/curl/include -DZLIB_LIBRARY=${release_path}/zlib/lib/libz.so -DZLIB_INCLUDE_DIR=${release_path}/zlib/include -DOPENSSL_ROOT_DIR=${release_path}/openssl -DOPENSSL_CRYPTO_LIBRARY=${release_path}/openssl/lib/libcrypto.so -DOPENSSL_SSL_LIBRARY=${release_path}/openssl/lib/libssl.so  -Dcrypto_SHARED_LIBRARY=${release_path}/openssl/lib/libcrypto.so -Dcrypto_INCLUDE_DIR=${release_path}/openssl/include -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake
          
 else
     echo "test"

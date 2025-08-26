@@ -17,10 +17,21 @@ fi
 
 cd $basepath
 
-filename=${basepath}/android-ndk-${ndk_version}-linux-x86_64.zip
+if [ ${ndk_version} = "r19c" ]; then
+    packageName="android-ndk-r19c-linux-x86_64.zip"
+elif [ ${ndk_version} = "r26d" ]; then
+    packageName="android-ndk-r26d-linux.zip"
+elif [ ${ndk_version} = "r26b" ]; then
+    packageName="android-ndk-r26b-linux.zip"
+else
+    echo "no ndk package !!"
+    exit 0;
+fi
+
+filename=${basepath}/${packageName}
 
 if [ ! -f $filename ]; then
-    wget "http://inspurobject.navinfo.com:8009/houyi-mirrors/android/repository/android-ndk-${ndk_version}-linux-x86_64.zip"
+    wget "https://ads-mirror.tos-cn-beijing-selfdrive.volces.com/buildEnv/android/${packageName}"
 fi
 
 unzip -o ${filename} || (echo "Download $filename failed, exit" && rm -rf "android-ndk-${ndk_version}*" && exit 1)

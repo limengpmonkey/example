@@ -1,6 +1,6 @@
 #!/bin/bash -e
 
-qnx_version="prebuilt_QHS220"
+qnx_version=$1
 
 rootpath=$(
     # cd $(dirname $0)/../../
@@ -8,26 +8,34 @@ rootpath=$(
 )
 echo "rootpath: $rootpath"
 
-basepath=$rootpath
+basepath=$rootpath/sdp
 
 if [ -d ${basepath}/${qnx_version} ];then
     echo ${qnx_version} "already exists"
     exit 0;
 fi
 
+mkdir $basepath
 cd $basepath
 
-filename=${basepath}/"prebuilt_QHS220.tar.gz"
+filename="${qnx_version}.tar.gz"
 
 if [ ! -f $filename ]; then
-    wget "http://inspurobject.navinfo.com:8009/houyi-mirrors/as-houyi_third-party/qnx/prebuilt_QHS220.tar.gz"
-    # wget "http://inspurobject.navinfo.com:8009/houyi-mirrors/as-houyi_third-party/qnx/qnx710.tar.gz"
-    # wget "http://inspurobject.navinfo.com:8009/houyi-mirrors/as-houyi_third-party/qnx/prebuilt_QHS220.tar.gz"
+    echo "sdp downloading......"
+    wget "https://ads-mirror.tos-cn-beijing-selfdrive.volces.com/buildEnv/qnx/${qnx_version}.tar.gz" > /dev/null 2>&1 
 fi
 
-# tar -zxvf ${filename} || (echo "Download $filename failed, exit" && rm -rf "qnx710.*" && exit 1)
-tar -zxvf ${filename} || (echo "Download $filename failed, exit" && exit 1)
-cp prebuilt_QHS220/host/linux/x86_64/usr/bin/aarch64-unknown-nto-qnx7.1.0-ld  prebuilt_QHS220/host/linux/x86_64/usr/bin/ld
-# cp prebuilt_QHS220/target/qnx7/usr/include/aarch64le/python3.8/pyconfig.h prebuilt_QHS220/target/qnx7/usr/include/python3.8/
+echo "sdp installing ......"
+tar -zxvf ${filename} > /dev/null 2>&1 || (echo "Download $filename failed, exit" && rm -rf "qnx*.*" && exit 1)
+# cp ${qnx_version}/host/linux/x86_64/usr/bin/aarch64-unknown-nto-qnx7.1.0-ld  ${qnx_version}/host/linux/x86_64/usr/bin/ld
+rm -rf $filename
 
+cd ..
+#echo "license install ......"
+#if [ ! -f ".qnx" ]; then
+#    rm -rf .qnx
+#    wget "https://ads-mirror.tos-cn-beijing-selfdrive.volces.com/buildEnv/qnx/qnxLicense/.qnx.zip" > /dev/null 2>&1 
+#    unzip .qnx.zip > /dev/null 2>&1 
+#    rm -rf .qnx.zip
+#fi
 echo "download succ"

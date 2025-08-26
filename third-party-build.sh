@@ -67,8 +67,8 @@ while true; do
      --soc)
         shift;
         SOC=$1
-        [[ ! $SOC =~ horizon-j3|horizon-j6e|8155|8255|x86_64|8620 ]] && {
-            echo "soc value must be: horiizon-j3, horizon-j6e,x86_64"
+        [[ ! $SOC =~ horizon-j3|horizon-j6e|horizon-j6b|8155|8255|x86_64|8620 ]] && {
+            echo "soc value must be: horiizon-j3, horizon-j6e, horizon-j6b,x86_64"
             exit 1
         }
         ;;
@@ -234,13 +234,14 @@ function lib_get(){
             git clone ${thirdParty_intranet_URL}gflags.git -b v2.2.2
       
      elif [[ ${repository_name} == "FFmpeg" ]]; then
-            #if [ -d "eigen" ];then
-            #    rm -rf eigen
-            #fi
-            #git clone ${thirdParty_intranet_URL}eigen.git -b 3.3.7
-            wget http://inspurobject.navinfo.com:8009/houyi-mirrors/deps_third_party/ffmpeg/x264-snapshot-20180730-2245-stable.tar.bz2
-            tar -xjvf x264-snapshot-20180730-2245-stable.tar.bz2 
-            rm -rf x264-snapshot-20180730-2245-stable.tar.bz2
+            #wget http://inspurobject.navinfo.com:8009/houyi-mirrors/deps_third_party/ffmpeg/x264-snapshot-20180730-2245-stable.tar.bz2
+            #tar -xjvf x264-snapshot-20180730-2245-stable.tar.bz2 
+            #rm -rf x264-snapshot-20180730-2245-stable.tar.bz2
+            
+            if [ -d "x264" ];then
+                rm -rf x264 
+            fi
+            git clone ${thirdParty_intranet_URL}x264.git -b stable
       
       elif [[ ${repository_name} == "log4cplus" ]]; then
 
@@ -383,25 +384,55 @@ function lib_get(){
                 rm -rf boost 
             fi
            git clone ${thirdParty_intranet_URL}boost.git -b boost-1.74.0
-      
-      elif [[ ${repository_name} == "eigen" ]]; then
-
-            if [ -d "boost" ];then
-                rm -rf boost 
+           
+           if [ -d "eigen" ];then
+                rm -rf eigen
             fi
-           git clone ${thirdParty_intranet_URL}boost.git -b boost-1.74.0
-           
-           if [ -d "ColPack" ];then
-               rm -rf ColPack
-           fi
-           git clone ${thirdParty_intranet_URL}ColPack.git -b v1.0.10
-           
-           if [ -d "adolc" ];then
-               rm -rf adolc
-           fi
-           git clone ${thirdParty_intranet_URL}adolc.git -b releases/2.6.3
-           
+            git clone ${thirdParty_intranet_URL}eigen.git -b 3.3.7
       
+      #elif [[ ${repository_name} == "eigen" ]]; then
+
+       #     if [ -d "boost" ];then
+        #        rm -rf boost 
+         #   fi
+          # git clone ${thirdParty_intranet_URL}boost.git -b boost-1.74.0
+           
+         #  if [ -d "ColPack" ];then
+          #     rm -rf ColPack
+          # fi
+          # git clone ${thirdParty_intranet_URL}ColPack.git -b v1.0.10
+           
+          # if [ -d "adolc" ];then
+           #    rm -rf adolc
+           #fi
+           #git clone ${thirdParty_intranet_URL}adolc.git -b releases/2.6.3
+        
+        elif [[ ${repository_name} == "aws-sdk-cpp" ]]; then
+            if [ -d "zlib" ];then
+                rm -rf zlib 
+            fi
+            git clone ${thirdParty_intranet_URL}zlib.git -b v1.2.12 
+            
+            if [ -d "openssl" ];then
+                rm -rf openssl
+            fi
+            git clone ${thirdParty_intranet_URL}openssl.git -b openssl-3.4.0
+            
+            if [ -d "curl" ];then
+                rm -rf curl
+            fi
+            git clone ${thirdParty_intranet_URL}curl.git -b curl-7_84_0
+      
+            if [ -d "aws-sdk-cpp" ];then
+                rm -rf aws-sdk-cpp
+            fi
+            wget https://ads-mirror.tos-cn-beijing-selfdrive.volces.com/thirdparty_components_dependence/aws/aws-sdk-cpp.zip
+            unzip aws-sdk-cpp.zip
+         elif [[ ${repository_name} == "python" ]]; then
+            if [ -d "openssl" ];then
+                rm -rf openssl 
+            fi
+            git clone ${thirdParty_intranet_URL}openssl.git -b openssl-3.4.0
     fi
     cd ..
 }

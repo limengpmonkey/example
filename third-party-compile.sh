@@ -20,8 +20,8 @@ Options:
     -h, --help           Display this help and exit
     --lib                library repository name,such as glog, gtest, gflag, the default is all
     --version            repository build version number;
-    --os                 build OS version, such as linux, android, android-r26, qnx ..., the default is linux
-    --soc                build soc version, such as horizon-j6e, horizon-j3,...., the default is horizon-j6e
+    --os                 build OS version, such as linux, android, android-r26b, qnx ..., the default is linux
+    --soc                build soc version, such as horizon-j6e, horizon-j6b, horizon-j3,...., the default is horizon-j6e
     "
 }
 
@@ -47,15 +47,15 @@ while true; do
      --os)
         shift;
         OS=$1
-        [[ ! $OS =~ linux|android|android-r26|qnx ]] && {
-            echo "os value must be: linux、android、android-r26、qnx"
+        [[ ! $OS =~ linux|android|android-r26b|qnx ]] && {
+            echo "os value must be: linux、android、android-r26b、qnx"
             exit 1
         }
         ;;
      --soc)
         shift;
         SOC=$1
-        [[ ! $SOC =~ horizon-j3|horizon-j6|8155|8255|x86_64|8620 ]] && {
+        [[ ! $SOC =~ horizon-j3|horizon-j6|horizon-j6b|8155|8255|x86_64|8620 ]] && {
             echo "soc value must be: horizon-j3, horizon-j6,x86_64"
             exit 1
         }
@@ -85,10 +85,16 @@ function download_tools_chain(){
     local os=$1
     local soc=$2
     if [ ${os} = "android" ]; then
-        ${rootPath}/env_for_build/download_android_sdk.sh r19c
-    elif [ ${os} = "android-r26" ]; then
-        ${rootPath}/env_for_build/download_android_sdk.sh r26d
-        
+        if [ ! -f "android-ndk-r19c/source.properties" ]; then
+            ${rootPath}/env_for_build/download_android_sdk.sh r19c
+            rm -rf android-ndk-r19c-linux-x86_64.zip
+        fi
+    elif [ ${os} = "android-r26b" ]; then
+        if [ ! -f "android-ndk-r26b/source.properties" ]; then
+            ${rootPath}/env_for_build/download_android_sdk.sh r26b
+           # rm -rf android-ndk-r26b-linux.zip
+        fi
+       
     elif [[ ${os} == "qnx" ]] && [[ ${soc} == "8155" ]]; then
         if [ ! -f "sdp/qnxsdp-env.sh" ]; then
             ${rootPath}/env_for_build/download_qnx-8155_sdp.sh
@@ -99,11 +105,27 @@ function download_tools_chain(){
         source sdp/qnxsdp-env.sh
         qcc -V
         
-    elif [ ${os} = "qnx" ]; then
-        ${rootPath}/env_for_build/download_qnx_sdp.sh
-        source ./prebuilt_QHS220/qnxsdp-env.sh
-        #source ./qnx710/qnxsdp-env.sh
+    elif [[ ${os} == "qnx" ]] && [[ ${soc} == "8255" ]]; then
+        if [ ! -f "sdp/qnxsdp-env.sh" ]; then
+            ${rootPath}/env_for_build/download_qnx-8255_sdp.sh
+            current_path=$(pwd)
+            sed -i "s|\$HOME|$current_path|g" ./sdp/qnxsdp-env.sh 
+        fi
+        pwd  
+        source sdp/qnxsdp-env.sh
+        qcc -V
+        q++ -V
     
+    elif [[ ${os} == "qnx" ]] && [[ ${soc} == "horizon-j6b" ]]; then
+        if [ ! -f "sdp/qnxsdp-env.sh" ]; then
+           ${rootPath}/env_for_build/download_qnx_sdp.sh "qnx800.tar.gz"
+           # current_path=$(pwd)
+           # sed -i "s|\$HOME|$current_path|g" ./sdp/qnxsdp-env.sh 
+        fi
+        pwd  
+        source sdp/qnxsdp-env.sh
+        #qcc -V
+        #q++ -V
     elif [ ${soc} = "horizon-j6e" ]; then
     
         chmod a+x ${rootPath}/env_for_build/download_horizon-j6_sdk.sh
@@ -229,271 +251,21 @@ lib_build_env_free()
     fi
 }
 
-
 function android_platform_build(){
         local repository=$1
         download_tools_chain $OS $SOC
+       
+        cd ..
+        ls
+        if [ $OS = "android-r26b" ]; then
+            build_command/android-ndk26b-command.sh --lib $repository
         
-        echo "----------------begin to build: $repository -------- --------"
-
-        if [ ${OS} = "android-r26" ]; then
-            NDK_Path=${rootPath}/src/android-ndk-r26d
         else
-            NDK_Path=${rootPath}/src/android-ndk-r19c
-        fi
-        
-        release_path=${rootPath}/src/output
-        rm -rf ${release_path}/${repository}
-        
-        cd ${rootPath}/src/${repository}
-        
-        
-        #echo "current path"
-        #pwd
-        
-        # android build command
-        if [ ${repository} = "glog" ]; then
-            cd $(mkdir build && echo build)
-            ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DBUILD_SHARED_LIBS=ON -DHAVE_EXECINFO_H=False -DBUILD_TESTING=False
-            
-        # gflags    
-        elif [ ${repository} = "gflags" ]; then
-            cd $(mkdir build && echo build)
-            ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DBUILD_SHARED_LIBS=ON -DBUILD_gflags_nothreads_LIB=OFF
-            
-        # gtest
-        elif [ ${repository} = "gtest" ]; then
-            cd $(mkdir build && echo build)
-            ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DBUILD_SHARED_LIBS=ON -Dgmock_build_tests=OFF
-            
-        #yaml-cpp
-        elif [ ${repository} = "yaml-cpp" ]; then
-            cd $(mkdir build && echo build)
-            ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28  -DYAML_CPP_BUILD_TESTS=OFF -DYAML_BUILD_SHARED_LIBS=ON
-            
-        #gperftools
-        elif [ ${repository} = "gperftools" ]; then
-            cd $(mkdir build && echo build)
-            ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DBUILD_TESTING=OFF -Dgperftools_build_benchmark=OFF
-            
-        #libuuid
-        elif [ ${repository} = "libuuid" ]; then
-            lib_build_env_prepared $NDK_Path
-             sudo apt-get update
-             sudo apt install autoconf automake libtool
-             sudo ln -s /usr/bin/aclocal /usr/bin/aclocal-1.13
-             sudo ln -s /usr/bin/automake /usr/bin/automake-1.13
-             autoscan
-             aclocal
-             autoconf
-             automake --add-missing
-             sleep 2s
-             export CFLAGS='-Wno-implicit-function-declaration'
-            ./configure --prefix=${release_path}/${repository} --host=${TARGET} --enable-shared=yes --build x86_64-linux-gnu
-            
-         #tinyxml2
-        elif [ ${repository} = "tinyxml2" ]; then
-            cd $(mkdir build && echo build)
-            ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DYAML_BUILD_SHARED_LIBS=ON
-            
-        #Fast-CDR
-        elif [ ${repository} = "Fast-CDR" ]; then
-             cd $(mkdir BUILD && echo BUILD)
-             ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
-             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28
-            
-        #Fast-RTPS
-        elif [ ${repository} = "Fast-RTPS" ]; then
-	     cd ../Fast-CDR
-             cd $(mkdir BUILD && echo BUILD)
-             ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
-             cmake .. -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28
-              make
-             sudo make install
+            build_command/android-ndk19c-command.sh --lib $repository
+        fi        
+        echo "----------------build: $repository finished -----------------"
+ }
 
-	     cd ../../Fast-RTPS
-            cd $(mkdir build_source111 && echo build_source111)
-	    lib_build_env_prepared $NDK_Path
-            ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
-            cmake .. -DCMAKE_C_COMPILER=$TOOLCHAIN/bin/$TARGET$API-clang -DCMAKE_CXX_COMPILER=$TOOLCHAIN/bin/$TARGET$API-clang++  -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DTHIRDPARTY=ON 
-
-        #osqp
-        elif [ ${repository} = "osqp" ]; then
-            cd $(mkdir build && echo build)
-            ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28
-        
-        #fmt
-        elif [ ${repository} = "fmt" ]; then
-            cd $(mkdir build && echo build)
-            ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
-	    cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DBUILD_SHARED_LIBS=TRUE -DFMT_TEST=OFF
-	
-	#civetweb    
-	elif [ ${repository} = "civetweb" ]; then
-            cd $(mkdir BUILD && echo BUILD)
-            ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
-	    cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DBUILD_SHARED_LIBS=TRUE -DCIVETWEB_BUILD_TESTING=OFF
-        elif [ ${repository} = "sqlite" ]; then
-           lib_build_env_prepared $NDK_Path
-           mkdir -p build
-           sudo apt-get update
-           sudo apt-get install -y tcl
-           ./configure --host $TARGET --prefix=${release_path}/${repository}
-        
-        #openssl   
-        elif [ ${repository} = "openssl" ]; then
-           lib_build_env_prepared $NDK_Path
-            export ANDROID_NDK_HOME=$NDK_Path
-            PATH=$NDK_Path/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH
-            export CFLAGS='-Wno-implicit-function-declaration'
-           ./config
-           ./Configure android-arm64 no-asm shared --prefix=${release_path}/${repository}
-           
-        #ncurses
-        elif [ ${repository} = "ncurses" ]; then
-            lib_build_env_prepared $NDK_Path
-    	   ./configure --prefix=${release_path}/${repository} --host=${TARGET} --enable-shared=yes --with-shared=yes --with-termlib=yes --with-ticlib=yes
-    	
-    	#opencv
-    	elif [ ${repository} = "opencv" ]; then
-    	    cd $(mkdir build && echo build)
-            ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
-    	    cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DOPENCV_EXTRA_MODULES_PATH=../../opencv_contrib/modules -DBUILD_SHARED_LIBS=ON -DBUILD_ANDROID_PROJECTS=OFF -DENABLE_CXX11=ON -DBUILD_TESTS=OFF -DBUILD_PERF_TESTS=OFF -DOPENCV_GENERATE_PKGCONFIG=ON -DBUILD_opencv_python3=OFF
-    	    
-    	#ADOL-C
-    	elif [ ${repository} = "adolc" ]; then
-    	    lib_build_env_prepared $NDK_Path
-    	    cd ../ColPack
-    	    autoreconf -vif
-           ./configure --prefix=${release_path}/ColPack --host=${TARGET} --enable-shared=yes
-            make -j4
-            make install
-            
-            cd ../${repository}
-            ./configure ac_cv_func_malloc_0_nonnull=yes ac_cv_func_realloc_0_nonnull=yes --prefix=${release_path}/${repository} --host $TARGET --build x86_64-linux-gnu --with-colpack=${release_path}/ColPack --enable-shared=yes --with-pic
-      elif [ ${repository} = "curl" ]; then
-            cd ../openssl
-            lib_build_env_prepared $NDK_Path
-            export ANDROID_NDK_HOME=$NDK_Path
-            PATH=$NDK_Path/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH
-            export CFLAGS='-Wno-implicit-function-declaration'
-           ./config
-           ./Configure android-arm64 no-asm shared --prefix=${release_path}/openssl
-           make -j4
-           make install
-           
-           cd ../${repository}
-           cd $(mkdir build && echo build)
-           ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
-           cmake .. -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DOPENSSL_ROOT_DIR=${release_path}/openssl
-           
-        #breakpad   
-        elif [ ${repository} = "breakpad" ]; then
-            lib_build_env_prepared $NDK_Path
-            ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
-            sudo apt-get update
-            sudo apt-get install libc6-dev-i386 binutils-dev -y
-            
-           ./configure --host $TARGET --build x86_64-linux-gnu --prefix=${release_path}/${repository} --disable-tools
-           # --disable-largefile  
-
-       #ceres-solver
-       elif [ ${repository} = "ceres-solver" ]; then
-          echo "dependence build glog ...."
-          cd ../glog
-          cd $(mkdir build && echo build)
-          pwd
-          ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
-          cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/glog -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DBUILD_SHARED_LIBS=ON -DHAVE_EXECINFO_H=False -DBUILD_TESTING=False
-          make -j4
-          make install
-          
-          echo "dependence build eigen ...."
-          cd ../../eigen
-          cd $(mkdir build && echo build)
-          pwd
-          cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/eigen -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF
-          make -j4
-          make install
-          
-          echo " building ceres-solver..."
-          cd ../../ceres-solver
-          cd $(mkdir build && echo build)
-          pwd
-          echo ${release_path}/glog/lib/cmake/glog
-          cmake .. -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DEXPORT_BUILD_DIR=ON -DBUILD_SHARED_LIBS=ON -DGFLAGS=OFF -DBUILD_EXAMPLES=OFF -DEigen3_DIR=${release_path}/eigen/share/eigen3/cmake -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCUSTOM_BLAS=OFF -DGLOG_INCLUDE_DIR=/apollo/src/output/glog/include -DGLOG_LIBRARY=/apollo/src/output/glog/lib -DMINIGLOG=ON
-              
-        #PROJ
-        elif [ ${repository} = "PROJ" ]; then
-      
-           lib_build_env_prepared $NDK_Path
-           echo "dependence build openssl..."
-           cd ../openssl
-            export ANDROID_NDK_HOME=$NDK_Path
-            PATH=$NDK_Path/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH
-            export CFLAGS='-Wno-implicit-function-declaration'
-           ./config
-           ./Configure android-arm64 no-asm shared --prefix=${release_path}/openssl no-async
-           make -j4
-           make install
-           lib_build_env_free ${repository}
-           
-           lib_build_env_prepared $NDK_Path
-           echo "dependence build curl..."
-           cd ../curl
-           lib_build_env_prepared $NDK_Path
-          ./buildconf
-          ./configure --host $TARGET --build x86_64-linux-gnu --prefix=${release_path}/curl --with-ssl=${release_path}/openssl --with-zlib=${release_path}/zlib
-           make -j4
-           make install
-            lib_build_env_free ${repository}
-          
-           echo "dependence build sqlite..."
-           lib_build_env_prepared $NDK_Path
-           cd ../sqlite
-           sudo apt-get update
-           sudo apt-get install -y tcl
-           ./configure --host $TARGET --prefix=${release_path}/sqlite --with-pic --with-gnu-ld --build x86_64-linux-gnu
-           make -j4
-           make install
-           lib_build_env_free ${repository}
-                  
-           echo "dependence build libtiff..."
-           lib_build_env_prepared $NDK_Path
-           cd ../libtiff
-         #  lib_build_env_prepared $NDK_Path
-           #cd $(mkdir BUILD && echo BUILD)
-           #cmake .. -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DBUILD_SHARED_LIBS=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${release_path}/libtiff
-           #export LIBS=-lm
-           ./configure --host x86_64-unknown-linux-gnu --prefix=${release_path}/libtiff --enable-shared --disable-static
-           make -j4
-           make install
-           lib_build_env_free ${repository}
-           
-           echo "building PROJ...."
-           #lib_build_env_prepared $NDK_Path
-           ANDROID_TOOL_CHAIN_PATH=${NDK_Path}/build/cmake/android.toolchain.cmake
-           cd ../PROJ
-           cd $(mkdir build && echo build)
-          #sudo apt install sqlite3
-          cmake .. -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DEXE_SQLITE3=/usr/bin/sqlite3 -DSQLITE3_INCLUDE_DIR=../../output/sqlite/include -DSQLITE3_LIBRARY=../../output/sqlite/lib/libsqlite3.so -DCURL_INCLUDE_DIR=${release_path}/curl/include -DCURL_LIBRARY=${release_path}/curl/lib/libcurl.so  -DTIFF_INCLUDE_DIR=../../output/libtiff/include -DTIFF_LIBRARY_RELEASE=../../output/libtiff/lib/libtiff.so -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DAPPLE=False
-      else
-          echo "test"
-      fi
-      
-      make -j4
-      make install
-      lib_build_env_free ${repository}
-
-     echo "----------------build: $repository finished -----------------"
-}
 
 function j6e_platform_build(){
         local repository=$1
@@ -744,7 +516,7 @@ function j6e_platform_build(){
              make -j4 
              make install
              cd ../../sqlite
-            ./configure --prefix=${release_path}/${repository} --enable-shared --with-pic --host=aarch64-none-linux-gnu 
+            ./configure --prefix=${release_path}/${repository} --enable-shared --with-pic --host=aarch64-none-linux-gnu --with-tcl=${release_path}/tcl/lib
             
           elif [ ${repository} = "vsomeip" ]; then
             cd ../boost
@@ -808,7 +580,7 @@ function j6e_platform_build(){
           
           elif [ ${repository} = "civetweb" ]; then
             cd $(mkdir BUILD && echo BUILD)
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCIVETWEB_BUILD_TESTING=OFF -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake 
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCIVETWEB_BUILD_TESTING=OFF -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -DCIVETWEB_ENABLE_CXX=ON -DCIVETWEB_ENABLE_WEBSOCKETS=ON
             
           elif [ ${repository} = "CLI11" ]; then
             cd $(mkdir BUILD && echo BUILD)
@@ -912,8 +684,35 @@ function j6e_platform_build(){
             
          elif [ ${repository} = "json" ]; then
             cd $(mkdir build && echo build)
-
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -DJSON_BuildTests=OFF -DJSON_MultipleHeaders=ON
+            
+        elif [[ ${repository_name} == "aws-sdk-cpp" ]]; then
+             j6e_build_env_prepared
+             cd ../zlib
+             cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/zlib -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+             make -j8
+             make install
+             
+            cd ../../openssl
+             ./config 
+             ./Configure linux-aarch64 shared --prefix=${release_path}/openssl
+           # remove -m64 dependence
+            sed -i 's/CNF_CFLAGS=-pthread -m64 -Wa,--noexecstack/CNF_CFLAGS=-pthread -Wa,--noexecstack/g' Makefile
+            sed -i 's/CNF_CXXFLAGS=-std=c++11 -pthread -m64/CNF_CXXFLAGS=-std=c++11 -pthread/g' Makefile
+            make -j16
+            make install
+           
+            cd ../curl
+           ./buildconf -fi
+           ./configure --prefix=${release_path}/curl --with-ssl=${release_path}/openssl --with-pic --enable-shared --host=aarch64-none-linux-gnu --with-http
+            make -j8
+            make install
+           
+            cd ../aws-sdk-cpp
+            cd $(mkdir build && echo build)
+            cmake .. -DBUILD_ONLY="core;s3;kms;s3-encryption" -DBUILD_SHARED_LIBS=ON -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_PREFIX_PATH=${release_path} -DENABLE_TESTING=OFF -DCURL_LIBRARY=${release_path}/curl/lib/libcurl.so  -DCURL_INCLUDE_DIR=${release_path}/curl/include -DZLIB_LIBRARY=${release_path}/zlib/lib/libz.so -DZLIB_INCLUDE_DIR=${release_path}/zlib/include -DOPENSSL_ROOT_DIR=${release_path}/openssl -DOPENSSL_CRYPTO_LIBRARY=${release_path}/openssl/lib/libcrypto.so -DOPENSSL_SSL_LIBRARY=${release_path}/openssl/lib/libssl.so  -Dcrypto_SHARED_LIBRARY=${release_path}/openssl/lib/libcrypto.so -Dcrypto_INCLUDE_DIR=${release_path}/openssl/include -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+           #-DCMAKE_IGNORE_PATH=/apollo/3rdparty/source/8620/sdk/sysroots/aarch64-oe-linux/usr/lib
           
         else
            echo "test"
@@ -980,7 +779,7 @@ function sa8620_platform_build(){
            echo "alias asm_sources : "asm/make_arm64_aapcs_elf_gas.S" ;" >> ./libs/context/build/Jamfile.v2
             
             sa8620_build_env_prepared boost
-           ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared variant=release threading=multi --without-graph_parallel --without-mpi install -j16
+           ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared variant=release threading=multi --without-graph_parallel --without-mpi --without-coroutine --without-fiber --without-context install -j16
             
             cd ../gtsam
             cd $(mkdir build && echo build)
@@ -1102,16 +901,21 @@ function sa8620_platform_build(){
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCATKIN_ENABLE_TESTING=OFF -Dcatkin_simple_DIR=${release_path}/catkin_simple/share/catkin_simple/cmake -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s" -Dcmake_modules_DIR=${release_path}/cmake_modules/share/cmake_modules/cmake -Deigen_catkin_DIR=${release_path}/eigen_catkin/share/eigen_catkin/cmake -Dopencv3_catkin_DIR=${release_path}/opencv3_catkin/share/opencv3_catkin/cmake
             #error
        elif [ ${repository} = "FFmpeg" ]; then
-           sa8620_build_env_prepared FFmpeg
-           cd ../x264-snapshot-20180730-2245-stable
-           sed -i 's/%.o: %.S/%.o: %.s/g' Makefile
-           ./configure --enable-shared --disable-static --prefix=${release_path}/x264 --host=$TARGET  --enable-strip
-           make -j4
-           make install
+           #sa8620_build_env_prepared FFmpeg
+           #cd ../x264-snapshot-20180730-2245-stable
+           #sed -i 's/%.o: %.S/%.o: %.s/g' Makefile
+           #./configure --enable-shared --disable-static --prefix=${release_path}/x264 --host=$TARGET  --enable-strip
+           #make -j4
+           #make install
+           sa8620_build_env_prepared x264
+             cd ../x264
+             export AS=$CC
+            ./configure --prefix=${release_path}/x264 --enable-pic --enable-shared --host=$TARGET           
+             make -j4
+             make install
            cd ../FFmpeg
-           # ./configure --disable-static --enable-shared --prefix=${release_path}/${repository} --enable-libx264 --enable-gpl --extra-cflags="-I${release_path}/x264/include" --extra-ldflags="-L${release_path}/x264/lib" --enable-small --extra-libs="-lpthread -lm" --enable-cross-compile --arch=arm64 --target-os=linux  
-           
-           ./configure --disable-static --enable-shared --prefix=${release_path}/${repository}  --enable-libx264 --enable-gpl --extra-cflags='-I/apollo/3rdparty/source/8620/sdk/sysroots/aarch64-oe-linux/usr/include -march=armv8-a ' --sysroot=/apollo/3rdparty/source/8620/sdk/sysroots/aarch64-oe-linux  --extra-ldflags='-lpthread -lm -Wl,-z,now' --enable-cross-compile --arch=aarch64 --target-os=linux --cross-prefix=aarch64-oe-linux- --disable-programs   
+           sed -i 's/x264_bit_depth/X264_BIT_DEPTH/g' ./libavcodec/libx264.c
+           ./configure --disable-static --enable-shared --prefix=${release_path}/${repository}  --enable-libx264 --enable-gpl --extra-cflags='-I/apollo/src/output/x264/include -I/apollo/src/sdk/sysroots/aarch64-oe-linux/usr/include -march=armv8-a ' --sysroot=/apollo/src/sdk/sysroots/aarch64-oe-linux  --extra-ldflags='-L/apollo/src/output/x264/lib -lpthread -lm -Wl,-z,now' --enable-cross-compile --arch=aarch64 --target-os=linux --cross-prefix=aarch64-oe-linux- --disable-programs --enable-pic
            
        elif [ ${repository} = "gtest" ]; then
            cd $(mkdir build && echo build)
@@ -1195,7 +999,7 @@ function sa8620_platform_build(){
            echo "alias asm_sources : "asm/make_arm64_aapcs_elf_gas.S" ;" >> ./libs/context/build/Jamfile.v2
             
             sa8620_build_env_prepared boost
-           ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared variant=release threading=multi --without-graph_parallel --without-mpi install -j16
+           ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared variant=release threading=multi --without-graph_parallel --without-mpi --without-coroutine --without-fiber --without-context install -j16
             
             cd ../gtest
             cd $(mkdir build && echo build)
@@ -1258,7 +1062,7 @@ function sa8620_platform_build(){
           elif [ ${repository} = "civetweb" ]; then
             sa8620_build_env_prepared civetweb
             cd $(mkdir BUILD && echo BUILD)
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCIVETWEB_BUILD_TESTING=OFF -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCIVETWEB_BUILD_TESTING=OFF -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s" -DCIVETWEB_ENABLE_CXX=ON -DCIVETWEB_ENABLE_WEBSOCKETS=ON
             
           elif [ ${repository} = "CLI11" ]; then
             sa8620_build_env_prepared CLI11
@@ -1317,7 +1121,7 @@ function sa8620_platform_build(){
            echo "alias asm_sources : "asm/make_arm64_aapcs_elf_gas.S" ;" >> ./libs/context/build/Jamfile.v2
             
             sa8620_build_env_prepared boost
-           ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared variant=release threading=multi --without-graph_parallel --without-mpi install -j16
+           ./b2 toolset=gcc-aarch64 target-os=linux architecture=arm address-model=64 link=shared variant=release threading=multi --without-graph_parallel --without-mpi --without-coroutine --without-fiber --without-context install -j16
     	    
     	    cd ../openssl
     	   sa8620_build_env_prepared openssl
@@ -1420,40 +1224,6 @@ function sa8620_platform_build(){
         
         echo "----------------build: $repository finished -----------------"
  }
-
-function qnx_platform_build(){
-        local repository=$1
-        download_tools_chain $OS $SOC
-        
-        echo "----------------begin to build: $repository -------- --------"
-
-        #if [ ${OS} = "android-r26" ]; then
-        #    NDK_Path=${rootPath}/src/android-ndk-r26d
-       # else
-       #     NDK_Path=${rootPath}/src/android-ndk-r19c
-       # fi
-        
-       release_path=${rootPath}/src/output
-       rm -rf ${release_path}/${repository}
-        
-       cd ${rootPath}/src/${repository}
-        
-        
-        # qnx build command
-       if [ ${repository} = "gtest" ]; then
-            cd $(mkdir build && echo build)
-            CMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/${repository}/qnx/toolchain-qnx.cmake
-            cmake .. -DCMAKE_TOOLCHAIN_FILE=$CMAKE_TOOLCHAIN_FILE -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DBUILD_SHARED_LIBS=ON -Dgmock_build_tests=OFF
-      else
-          echo "test"
-      fi
-      
-      make -j4
-      make install
-      #lib_build_env_free ${repository}
-
-     echo "----------------build: $repository finished -----------------"
-}
 
 function linux_platform_build(){
         local repository=$1
@@ -1645,7 +1415,7 @@ function linux_platform_build(){
           
           elif [ ${repository} = "civetweb" ]; then
             cd $(mkdir BUILD && echo BUILD)
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCIVETWEB_BUILD_TESTING=OFF
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Debug -DBUILD_SHARED_LIBS=ON -DCIVETWEB_BUILD_TESTING=OFF -DCIVETWEB_ENABLE_CXX=ON -DCIVETWEB_ENABLE_WEBSOCKETS=ON
             
           elif [ ${repository} = "CLI11" ]; then
             cd $(mkdir BUILD && echo BUILD)
@@ -1667,9 +1437,52 @@ function linux_platform_build(){
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DTHIRDPARTY=ON -DCMAKE_CXX_STANDARD=11
          elif [ ${repository} = "json" ]; then
             cd $(mkdir build && echo build)
-
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DJSON_BuildTests=OFF -DJSON_MultipleHeaders=ON
-       else
+            
+         elif [[ ${repository_name} == "aws-sdk-cpp" ]]; then
+             cd ../zlib
+             ./configure --prefix=${release_path}/zlib
+             make -j8
+             make install
+             
+             cd ../openssl
+            ./config 
+            ./Configure shared --prefix=${release_path}/openssl
+            make -j16
+            make install
+           
+            cd ../curl
+            ./buildconf -fi 
+            ./configure --prefix=${release_path}/curl --with-openssl=${release_path}/openssl --with-pic --enable-shared --enable-static=no --enable-http
+            make -j8
+            make install
+           
+            cd ../aws-sdk-cpp
+            cd $(mkdir build && echo build)
+            cmake .. -DBUILD_ONLY="core;s3;kms;s3-encryption" -DBUILD_SHARED_LIBS=ON -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_PREFIX_PATH=${release_path} -DENABLE_TESTING=OFF -DCURL_LIBRARY=${release_path}/curl/lib/libcurl.so  -DCURL_INCLUDE_DIR=${release_path}/curl/include -DZLIB_LIBRARY=${release_path}/zlib/lib/libz.so -DZLIB_INCLUDE_DIR=${release_path}/zlib/include -DOPENSSL_ROOT_DIR=${release_path}/openssl -DOPENSSL_CRYPTO_LIBRARY=${release_path}/openssl/lib64/libcrypto.so -DOPENSSL_SSL_LIBRARY=${release_path}/openssl/lib64/libssl.so  -Dcrypto_SHARED_LIBRARY=${release_path}/openssl/lib64/libcrypto.so -Dcrypto_INCLUDE_DIR=${release_path}/openssl/include
+           #-DCMAKE_IGNORE_PATH=/apollo/3rdparty/source/8620/sdk/sysroots/aarch64-oe-linux/usr/lib
+         #manual
+    	elif [ ${repository} = "gtsam" ]; then
+    	     cd ../boost
+              sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
+            ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
+            ./b2 link=shared threading=multi variant=release --without-coroutine --without-fiber --without-context install -j16
+            
+            cd ../eigen
+            cd $(mkdir build && echo build)
+           # sudo apt-get update
+           # sudo apt-get install libsuitesparse-dev libsuperlu-dev -y
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/eigen -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -Wno-dev
+           make -j4
+           make install
+            
+            
+            cd ../../gtsam
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DGTSAM_WITH_TBB=OFF -DBOOST_ROOT=${release_path}/boost -DBoost_INCLUDE_DIR=${release_path}/boost/include -DBoost_LIBRARY_DIR=${release_path}/boost/lib -DGTSAM_BUILD_EXAMPLES_ALWAYS=OFF -DGTSAM_BUILD_TESTS=OFF -DGTSAM_USE_SYSTEM_EIGEN=ON -DGTSAM_BUILD_WITH_MARCH_NATIVE=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DEIGEN3_INCLUDE_DIR=${release_path}/eigen/include/eigen3 -DBoost_NO_SYSTEM_PATHS=ON -DBoost_NO_BOOST_CMAKE=ON 
+           
+      
+      else
           echo "test"
        
        fi
@@ -1698,6 +1511,27 @@ function qnx-8155_platform_build(){
         echo "----------------build: $repository finished -----------------"
  }
 
+function qnx-8255_platform_build(){
+        local repository=$1
+        download_tools_chain $OS $SOC
+       
+        cd ..
+        ls
+        
+        build_command/qnx-8255-command.sh --lib $repository        
+        echo "----------------build: $repository finished -----------------"
+ }
+
+function qnx-horizon-j6b_platform_build(){
+        local repository=$1
+        download_tools_chain $OS $SOC
+       
+        cd ..
+        ls
+        
+        build_command/qnx-horizon_j6b-command.sh --lib $repository        
+        echo "----------------build: $repository finished -----------------"
+ }
 
 function upload_cloud(){
     local repo_name=$1
@@ -1734,7 +1568,7 @@ function package_rule()
     
     if [ ${repo_name} == "openssl" ]; then
         
-        mv lib lib64
+        mv lib64 lib
         rm -rf examples
     fi
     
@@ -1745,6 +1579,7 @@ function package_rule()
          || [ ${repo_name} == "gtsam" ] \
          || [ ${repo_name} == "abseil-cpp" ] \
          || [ ${repo_name} == "ceres-solver" ] \
+         || [ ${repo_name} == "aws-sdk-cpp" ] \
          || [ ${repo_name} == "gtest" ]; then
         return
     fi 
@@ -1789,6 +1624,9 @@ function platform_package(){
      
      time=$(date "+%Y.%m%d.%H%M%S")
      if [[ $SOC != "linux" ]]; then
+         if [[ $OS == "android" ]]; then
+             SOC=ndk19c
+         fi
          tar_name=$1_${OS}-${SOC}_${VERSION}_${time}.tar.gz
      else
          tar_name=$1_${OS}_${VERSION}_${time}.tar.gz
@@ -1815,7 +1653,7 @@ function lib_build(){
     
     cd src
     mkdir -p output
-    if [[ $OS =~ android|android-r26 ]]; then
+    if [[ $OS =~ android|android-r26b ]]; then
         android_platform_build $repository_name
         platform_package $repository_name
     
@@ -1823,9 +1661,13 @@ function lib_build(){
         qnx-8155_platform_build $repository_name
         platform_package $repository_name
         
-    elif [[ $OS =~ qnx ]]; then
-        qnx_platform_build $repository_name
+    elif [[ $OS == qnx ]] && [[ $SOC == 8255 ]]; then
+        qnx-horizon-j6b_platform_build $repository_name
         platform_package $repository_name
+
+    elif [[ $OS == qnx ]] && [[ $SOC == horizon-j6b ]]; then
+        qnx-horizon-j6b_platform_build $repository_name
+        # platform_package $repository_name
     
     elif [[ $SOC =~ horizon-j3|horizon-j6e ]]; then
        j6e_platform_build $repository_name

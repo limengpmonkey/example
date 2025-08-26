@@ -26,7 +26,7 @@ if [ ! -f $filename ]; then
 fi
 
 echo "sdp installing ......"
-tar -zxvf ${filename} > /dev/null 2>&1  || (echo "Download $filename failed, exit" && rm -rf "qnx710.*" && exit 1)
+tar -zxvf ${filename} > /dev/null 2>&1 || (echo "Download $filename failed, exit" && rm -rf "qnx710.*" && exit 1)
 # cp host/linux/x86_64/usr/bin/aarch64-unknown-nto-qnx7.1.0-ld  host/linux/x86_64/usr/bin/ld
 # cp qnx710/target/qnx7/usr/include/aarch64le/python3.8/pyconfig.h qnx710/target/qnx7/usr/include/python3.8/
 rm -rf $filename
