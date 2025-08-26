@@ -1667,7 +1667,7 @@ function lib_build(){
 
     elif [[ $OS == qnx ]] && [[ $SOC == horizon-j6b ]]; then
         qnx-horizon-j6b_platform_build $repository_name
-        # platform_package $repository_name
+        platform_package $repository_name
     
     elif [[ $SOC =~ horizon-j3|horizon-j6e ]]; then
        j6e_platform_build $repository_name
