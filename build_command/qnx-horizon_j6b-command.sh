@@ -518,12 +518,12 @@ elif [ ${repository} = "ncurses" ]; then
             sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
             ./bootstrap.sh --show-libraries
             ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
-            sed -i 's/using gcc/using qcc : : qcc -Vgcc_ntoaarch64le : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi <architecture>arm  <target-os>qnxnto /g' project-config.jam
-            sed -i 's/project : default-build <toolset>gcc ;/project : default-build <toolset>qcc ; /g' project-config.jam
-            sed -i '41s/QCC/qcc/' tools/build/src/tools/qcc.jam
+            sed -i 's/using gcc/using gcc : : \/apollo\/src\/sdp\/host\/linux\/x86_64\/usr\/bin\/aarch64-unknown-nto-qnx8.0.0-g++ : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi <architecture>arm  <target-os>qnxnto /g' project-config.jam
+            # sed -i 's/project : default-build <toolset>gcc ;/project : default-build <toolset>gcc ; /g' project-config.jam
+            # sed -i '41s/QCC/qcc/' tools/build/src/tools/qcc.jam
 
-            qnx-horizon_j6b_build_env_prepared boost
- ./b2 toolset=qcc target-os=qnxnto architecture=arm address-model=64 abi=aapcs binary-format=elf link=shared variant=release threading=multi --sysroot=$QNX_TARGET --without-graph_parallel --without-mpi  cxxflags="-Vgcc/8.3.0,gcc_ntoaarch64le -Y_cxx -D_QNX_SOURCE -D_LITTLE_ENDIAN" linkflags="-Vgcc/8.3.0,gcc_ntoaarch64le -Y_cxx -lang-c++ -lc++" install -j16 --prefix=${release_path}/boost  --without-python --without-coroutine --without-fiber --without-context #--without-log --without-container  -Wc,-std=gnu++17
+            qnx-horizon_j6b_build_env_prepared adolc
+            ./b2 toolset=gcc target-os=qnx architecture=arm address-model=64 abi=aapcs binary-format=elf link=shared variant=release threading=multi --sysroot=$QNX_TARGET --without-graph_parallel --without-mpi  cxxflags="-D_QNX_SOURCE -D_LITTLE_ENDIAN -fPIC -std=c++11 -Wno-deprecated-declarations" --prefix=${release_path}/boost  --without-python --without-coroutine --without-fiber --without-context install -j16 # --without-container  -Wc,-std=gnu++17  install -j16  linkflags="-lang-c++ -lc++" --without-container --without-log
 
            qnx-horizon_j6b_build_env_prepared adolc
            cd ../openssl
