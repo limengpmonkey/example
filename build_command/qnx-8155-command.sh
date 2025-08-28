@@ -300,7 +300,7 @@ elif [ ${repository} = "gtest" ]; then
             sed -i '143s/^/#/' googletest/CMakeLists.txt
             sed -i '144s/^/#/' googletest/CMakeLists.txt
             cd $(mkdir build && echo build)
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake -DGTEST_HAS_POSIX_RE=0
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8155.cmake
 
 elif [ ${repository} = "gtsam" ]; then
         cd ../boost

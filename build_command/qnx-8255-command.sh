@@ -386,7 +386,8 @@ elif [ ${repository} = "osqp" ]; then
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8255.cmake 
 elif [ ${repository} = "protobuf" ]; then
             qnx-8255_build_env_prepared adolc
-            ./autogen.sh            
+            ./autogen.sh 
+            sed -i 's/enum { kCacheAlignment = alignof(max_align_t) };/enum { kCacheAlignment = alignof(std::max_align_t) };/g' ./src/google/protobuf/arena_impl.h           
             ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic --host=$TARGET
 #error
 elif [ ${repository} = "vsomeip" ]; then

@@ -331,12 +331,12 @@ elif [ ${repository} = "libzmq" ]; then
             # --without-docs --without-documentation
 
 elif [ ${repository} = "log4cplus" ]; then
-
+            qnx-horizon_j6b_build_env_prepared
             mv ${rootPath}/src/catch/* ./catch
             mv ${rootPath}/src/threadpool/* ./threadpool
 
             cd $(mkdir build && echo build)
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DCMAKE_EXE_LINKER_FLAGS="-lsocket"
 #error
 elif [ ${repository} = "lz4" ]; then
             qnx-horizon_j6b_build_env_prepared lz4
@@ -362,7 +362,7 @@ elif [ ${repository} = "mozjpeg" ]; then
             cd ../../libpng
             cd $(mkdir build && echo build)
             export CFLAGS="-I${release_path}/zlib/include"
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/libpng -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DZLIB_LIBRARY=${release_path}/zlib/lib/libz.so -DCMAKE_EXE_LINKER_FLAGS="-lm -lgcc" -DCMAKE_MAKE_PROGRAM=make -DPNG_STATIC=OFF -DCMAKE_C_COMPILER=/apollo/src/sdp/host/linux/x86_64/usr/bin/qcc -DCMAKE_SYSROOT=""
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/libpng -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DZLIB_LIBRARY=${release_path}/zlib/lib/libz.so -DCMAKE_EXE_LINKER_FLAGS="-lm -lgcc" -DCMAKE_MAKE_PROGRAM=make -DPNG_STATIC=OFF -DCMAKE_C_COMPILER=/apollo/src/sdp/host/linux/x86_64/usr/bin/aarch64-unknown-nto-qnx8.0.0-gcc -DCMAKE_SYSROOT=""
 
             make -j4
             make install
@@ -447,7 +447,7 @@ elif [ ${repository} = "abseil-cpp" ]; then
              # sed -i '43i#include <limits>' ../absl/synchronization/internal/graphcycles.cc
             # sed -i '44i#include <cstdint>' ../absl/synchronization/internal/graphcycles.cc
             # sed -i 's/size_t stack_size = (std::max(SIGSTKSZ, 65536) + page_mask) & ~page_mask;/size_t stack_size = (std::max(static_cast<int>(SIGSTKSZ), 65536) + page_mask) \& ~page_mask;/g' ../absl/debugging/failure_signal_handler.cc
-             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=False -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DTHREADS_PREFER_PTHREAD_FLAG=OFF -DCMAKE_CXX_FLAGS="${CMAKE_CXX_FLAGS} -D_REENTRANT" -DABSL_RUN_TESTS=OFF -DBUILD_TESTING=OFF -DCMAKE_CXX_STANDARD=17
+             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=False -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DTHREADS_PREFER_PTHREAD_FLAG=OFF -DCMAKE_CXX_FLAGS="${CMAKE_CXX_FLAGS} -D_REENTRANT -D_XOPEN_SOURCE=600" -DABSL_RUN_TESTS=OFF -DBUILD_TESTING=OFF -DCMAKE_CXX_STANDARD=17
              #-DCMAKE_CXX_STANDARD=11 -DCMAKE_CXX_STANDARD_REQUIRED=ON
              # -DCMAKE_CXX_FLAGS="-Vgcc_ntoaarch64le_cxx -D_XOPEN_SOURCE=600" -DCMAKE_C_FLAGS="-Vgcc_ntoaarch64le -D_XOPEN_SOURCE=600" -DABSL_RUN_TESTS=OFF -DBUILD_TESTING=OFF
 elif [ ${repository} = "benchmark" ]; then
@@ -469,11 +469,11 @@ elif [ ${repository} = "fastcdr" ]; then
   elif [ ${repository} = "gperftools" ]; then
 
     	    ./autogen.sh
-    	    # export CXXFLAGS="-Dcfree=tc_cfree -Dmallopt=tc_mallopt -D_REENTRANT"
+    	    export CXXFLAGS="-Dcfree=tc_cfree -Dmallopt=tc_mallopt -D_REENTRANT"
     	    # export CXXFLAGS="-D_GLIBCXX_USE_CXX11_ABI=0 -D_QNX_SOURCE -DCFREE_RETURNS_INT"
 
     	    qnx-horizon_j6b_build_env_prepared gperftools
-    	    ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic --host=$TARGET --enable-libunwind=no CXXFLAGS="-std=gnu++11"
+    	    ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic --host=$TARGET --enable-libunwind=no # CXXFLAGS="CXXFLAGS -D_QNX_SOURCE"
 
 elif [ ${repository} = "libevent" ]; then
     	  qnx-horizon_j6b_build_env_prepared adolc
