@@ -73,9 +73,9 @@ qnx-horizon_j6b_build_env_prepared()
     export AR=${qnx_COMPILE_TOOLCHAIN}/aarch64-unknown-nto-qnx8.0.0-ar
     export NM=${qnx_COMPILE_TOOLCHAIN}/aarch64-unknown-nto-qnx8.0.0-nm
 
-    export LD_LIBRARY_PATH=${qnx_ROOT}/target/qnx7/aarch64le/lib:${qnx_ROOT}/target/qnx7/aarch64le/usr/lib:$LD_LIBRARY_PATH
+    export LD_LIBRARY_PATH=${qnx_ROOT}/target/qnx/aarch64le/lib:${qnx_ROOT}/target/qnx/aarch64le/usr/lib:$LD_LIBRARY_PATH
        mkdir -p /usr/lib
-       sudo cp /apollo/src/sdp/target/qnx7/aarch64le/usr/lib/ldqnx-64.so.2 /usr/lib/
+       sudo cp /apollo/src/sdp/target/qnx/aarch64le/usr/lib/ldqnx-64.so.2 /usr/lib/
     export PATH=$PATH:${qnx_COMPILE_TOOLCHAIN}
 
     export CFLAGS="-fPIC"
@@ -291,7 +291,7 @@ elif [ ${repository} = "gtest" ]; then
            ## sed -i '144s/^/#/' googletest/CMakeLists.txt
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake
-#manual
+
 elif [ ${repository} = "gtsam" ]; then
             cd ../boost
             sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
@@ -302,14 +302,20 @@ elif [ ${repository} = "gtsam" ]; then
             # sed -i '41s/QCC/qcc/' tools/build/src/tools/qcc.jam
 
             qnx-horizon_j6b_build_env_prepared adolc
- ./b2 toolset=gcc target-os=qnx architecture=arm address-model=64 abi=aapcs binary-format=elf link=shared variant=release threading=multi --sysroot=$QNX_TARGET --without-graph_parallel --without-mpi  cxxflags="-D_QNX_SOURCE -D_LITTLE_ENDIAN -fPIC -std=c++11 -Wno-deprecated-declarations" --prefix=${release_path}/boost --without-python --without-coroutine --without-fiber --without-context install -j16 # --without-container  -Wc,-std=gnu++17  install -j16  linkflags="-lang-c++ -lc++" --without-container --without-log
+ ./b2 toolset=gcc target-os=qnx architecture=arm address-model=64 abi=aapcs binary-format=elf link=shared variant=release threading=multi --sysroot=$QNX_TARGET --without-graph_parallel --without-mpi  cxxflags="-D_QNX_SOURCE -D_LITTLE_ENDIAN -fPIC -std=c++11 -Wno-deprecated-declarations" --prefix=${release_path}/boost  --without-python --without-coroutine --without-fiber --without-context install -j16 
+ 
+            cd ../eigen
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/eigen -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DBUILD_TESTING=OFF -Wno-dev -DCMAKE_CXX_FLAGS="-stdlib=libstdc++"
+           make -j4
+           make install
 
 
-            cd ../gtsam
+            cd ../../gtsam
             cd $(mkdir build && echo build)
             export LD_LIBRARY_PATH=/apollo/src/output/boost/lib:$LD_LIBRARY_PATH
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DGTSAM_WITH_TBB=OFF -DBOOST_ROOT=${release_path}/boost -DBoost_INCLUDE_DIR=${release_path}/boost/include -DBoost_LIBRARY_DIR=${release_path}/boost/lib -DBoost_NO_SYSTEM_PATHS=ON -DBoost_NO_BOOST_CMAKE=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DBoost_NO_SYSTEM_PATHS=ON -DCMAKE_CXX_FLAGS="-march=armv8-a" -DGTSAM_BUILD_WITH_MARCH_NATIVE=OFF -DGTSAM_BUILD_EXAMPLES_ALWAYS=OFF
-
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DGTSAM_WITH_TBB=OFF -DBOOST_ROOT=${release_path}/boost -DBoost_INCLUDE_DIR=${release_path}/boost/include -DBoost_LIBRARY_DIR=${release_path}/boost/lib -DBoost_NO_SYSTEM_PATHS=ON -DBoost_NO_BOOST_CMAKE=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DBoost_NO_SYSTEM_PATHS=ON -DCMAKE_CXX_FLAGS="-march=armv8-a" -DGTSAM_BUILD_WITH_MARCH_NATIVE=OFF -DGTSAM_BUILD_EXAMPLES_ALWAYS=OFF -DGTSAM_BUILD_TESTS=OFF -DGTSAM_USE_SYSTEM_EIGEN=ON -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DEIGEN3_INCLUDE_DIR=${release_path}/eigen/include/eigen3 -DCMAKE_CXX_STANDARD=11
+          
 elif [ ${repository} = "jsoncpp" ]; then
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DJSONCPP_WITH_TESTS=OFF
@@ -352,7 +358,7 @@ elif [ ${repository} = "fmt" ]; then
              cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DFMT_TEST=OFF
 #manual
 elif [ ${repository} = "mozjpeg" ]; then
-           # qnx-horizon_j6b_build_env_prepared mozjpeg
+            # qnx-horizon_j6b_build_env_prepared mozjpeg
             cd ../zlib
             cd $(mkdir build && echo build)
              cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/zlib -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake
@@ -362,21 +368,24 @@ elif [ ${repository} = "mozjpeg" ]; then
             cd ../../libpng
             cd $(mkdir build && echo build)
             export CFLAGS="-I${release_path}/zlib/include"
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/libpng -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DZLIB_LIBRARY=${release_path}/zlib/lib/libz.so -DCMAKE_EXE_LINKER_FLAGS="-lm -lgcc" -DCMAKE_MAKE_PROGRAM=make -DPNG_STATIC=OFF -DCMAKE_C_COMPILER=/apollo/src/sdp/host/linux/x86_64/usr/bin/aarch64-unknown-nto-qnx8.0.0-gcc -DCMAKE_SYSROOT=""
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/libpng -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DZLIB_LIBRARY=${release_path}/zlib/lib/libz.so -DZLIB_INCLUDE_DIR=${release_path}/zlib/include -DCMAKE_EXE_LINKER_FLAGS="-lm -lgcc" -DCMAKE_MAKE_PROGRAM=make -DPNG_STATIC=OFF -DCMAKE_C_COMPILER=/apollo/src/sdp/host/linux/x86_64/usr/bin/aarch64-unknown-nto-qnx8.0.0-gcc 
+            #-DCMAKE_SYSROOT=""
 
             make -j4
             make install
 
             cd ../../mozjpeg
             export AS=$CC
-            export CFLAGS="-I${release_path}/zlib/include -I${release_path}/libpng/include"
+            
             cd $(mkdir build && echo build)
-            #export CMAKE_LIBRARY_PATH=${release_path}/zlib/lib:${release_path}/libpng/lib:$CMAKE_LIBRARY_PATH
-            # export CMAKE_INCLUDE_PATH=${release_path}/zlib/include:${release_path}/libpng/include:$CMAKE_INCLUDE_PATH
-            export LDFLAGS="-L${release_path}/zlib/lib/ -L${release_path}/libpng/lib/"
-            export LD_LIBRARY_PATH=/apollo/src/output/zlib/lib:/apollo/src/output/libpng/lib:$LD_LIBRARY_PATH
-            export CMAKE_LIBRARY_PATH=$LD_LIBRARY_PATH
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DZLIB_LIBRARY=${release_path}/zlib/lib/ligz.so -DZLIB_INCLUDE_DIR=${release_path}/zlib/include -DPNG_LIBRARY=${release_path}/libpng/lib/libpng.so -DPNG_PNG_INCLUDE_DIR=${release_path}/libpng/include/libpng16 -DZLIB_ROOT=${release_path}/zlib -DPNG_ROOT=${release_path}/libpng -Wno-dev -DCMAKE_FIND_ROOT_PATH=${release_path} -DCMAKE_ASM_COMPILER=/apollo/src/sdp/host/linux/x86_64/usr/bin/qcc -DENABLE_STATIC=OFF
+            export CFLAGS="-I${release_path}/zlib/include -I${release_path}/libpng/include"
+            export CMAKE_LIBRARY_PATH="${release_path}/zlib/lib:${release_path}/libpng/lib:$CMAKE_LIBRARY_PATH"
+            export CMAKE_INCLUDE_PATH="${release_path}/zlib/include:${release_path}/libpng/include:$CMAKE_INCLUDE_PATH"
+            # export LDFLAGS="-L${release_path}/zlib/lib -L${release_path}/libpng/lib"
+            #export LD_LIBRARY_PATH="/apollo/src/output/zlib/lib:/apollo/src/output/libpng/lib:$LD_LIBRARY_PATH"
+            # export CMAKE_LIBRARY_PATH=$LD_LIBRARY_PATH
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DZLIB_LIBRARY=${release_path}/zlib/lib/libz.so -DZLIB_INCLUDE_DIR=${release_path}/zlib/include -DPNG_LIBRARY=${release_path}/libpng/lib/libpng.so -DPNG_PNG_INCLUDE_DIR=${release_path}/libpng/include -DZLIB_ROOT=${release_path}/zlib -DPNG_ROOT=${release_path}/libpng -Wno-dev -DCMAKE_FIND_ROOT_PATH=${release_path} -Wno-dev -DZLIB_USE_STATIC_LIBS=OFF -DPNG_STATIC=OFF -DENABLE_STATIC=OFF
+            # -DCMAKE_FIND_ROOT_PATH=${release_path} # -DCMAKE_ASM_COMPILER=/apollo/src/sdp/host/linux/x86_64/usr/bin/aarch64-unknown-nto-qnx8.0.0-gcc -DENABLE_STATIC=OFF -DCMAKE_PREFIX_PATH="${release_path}/zlib;${release_path}/libpng"
 
 elif [ ${repository} = "nanopb" ]; then
             cd $(mkdir build && echo build)
@@ -395,12 +404,12 @@ elif [ ${repository} = "vsomeip" ]; then
             sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
             ./bootstrap.sh --show-libraries
             ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
-            sed -i 's/using gcc/using qcc : : qcc -Vgcc_ntoaarch64le : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi <architecture>arm  <target-os>qnxnto /g' project-config.jam
-            sed -i 's/project : default-build <toolset>gcc ;/project : default-build <toolset>qcc ; /g' project-config.jam
-            sed -i '41s/QCC/qcc/' tools/build/src/tools/qcc.jam
+            sed -i 's/using gcc/using gcc : : \/apollo\/src\/sdp\/host\/linux\/x86_64\/usr\/bin\/aarch64-unknown-nto-qnx8.0.0-g++ : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi <architecture>arm  <target-os>qnxnto /g' project-config.jam
+            # sed -i 's/project : default-build <toolset>gcc ;/project : default-build <toolset>gcc ; /g' project-config.jam
+            # sed -i '41s/QCC/qcc/' tools/build/src/tools/qcc.jam
 
-            qnx-horizon_j6b_build_env_prepared boost
- ./b2 toolset=qcc target-os=qnxnto architecture=arm address-model=64 abi=aapcs binary-format=elf link=shared variant=release threading=multi --sysroot=$QNX_TARGET --without-graph_parallel --without-mpi  cxxflags="-Vgcc/8.3.0,gcc_ntoaarch64le -Y_cxx -D_QNX_SOURCE -D_LITTLE_ENDIAN" linkflags="-Vgcc/8.3.0,gcc_ntoaarch64le -Y_cxx -lang-c++ -lc++" install -j16 --prefix=${release_path}/boost  --without-python --without-coroutine --without-fiber --without-context #--without-log --without-container  -Wc,-std=gnu++17
+            qnx-horizon_j6b_build_env_prepared adolc
+ ./b2 toolset=gcc target-os=qnx architecture=arm address-model=64 abi=aapcs binary-format=elf link=shared variant=release threading=multi --sysroot=$QNX_TARGET --without-graph_parallel --without-mpi  cxxflags="-D_QNX_SOURCE -D_LITTLE_ENDIAN -fPIC -std=c++11 -Wno-deprecated-declarations" --prefix=${release_path}/boost  --without-python --without-coroutine --without-fiber --without-context install -j16 # --without-container  -Wc,-std=gnu++17  install -j16  linkflags="-lang-c++ -lc++" --without-container --without-log
             cd ../gtest
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/gtest -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake
@@ -410,12 +419,15 @@ elif [ ${repository} = "vsomeip" ]; then
 
             cd ../../vsomeip
 
-            sed -i '24i#define BOOST_ASIO_DISABLE_STD_ALLOCATOR 1' implementation/endpoints/src/client_endpoint_impl.cpp
-            sed -i '16i#include <boost/asio/detail/recycling_allocator.hpp>' implementation/endpoints/src/client_endpoint_impl.cpp
+            # sed -i '24i#define BOOST_ASIO_DISABLE_STD_ALLOCATOR 1' implementation/endpoints/src/client_endpoint_impl.cpp
+            # sed -i '16i#include <boost/asio/detail/recycling_allocator.hpp>' implementation/endpoints/src/client_endpoint_impl.cpp
 
             cd $(mkdir build && echo build)
 
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBOOST_ROOT=${release_path}/boost -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DCMAKE_CXX_FLAGS="-Wno-stringop-overflow" -DGTEST_ROOT=${rootPath}/src/gtest -DBoost_INCLUDE_DIR=${release_path}/boost/include -DBoost_LIBRARY_DIR=${release_path}/boost/lib -DBoost_SYSTEM_LIBRARY=${release_path}/boost/lib/libboost_system.so -DBoost_THREAD_LIBRARY=${release_path}/boost/lib/libboost_thread.so -DBoost_FILESYSTEM_LIBRARY=${release_path}/boost/lib/libboost_filesystem.so -DBoost_USE_STATIC_LIBS=ON -DBOOST_ASIO_DISABLE_STD_EXPERIMENTAL_STRING_VIEW=1 -DCMAKE_CXX_FLAGS="-stdlib=libc++ -D_LIBCPP_DISABLE_AVAILABILITY" -DCMAKE_CXX_EXTENSIONS=OFF -DCMAKE_CXX_STANDARD_REQUIRED=ON
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBOOST_ROOT=${release_path}/boost -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DCMAKE_CXX_FLAGS="-Wno-stringop-overflow" -DGTEST_ROOT=${rootPath}/src/gtest -DBoost_INCLUDE_DIR=${release_path}/boost/include -DBoost_LIBRARY_DIR=${release_path}/boost/lib -DBoost_SYSTEM_LIBRARY=${release_path}/boost/lib/libboost_system.so -DBoost_THREAD_LIBRARY=${release_path}/boost/lib/libboost_thread.so -DBoost_FILESYSTEM_LIBRARY=${release_path}/boost/lib/libboost_filesystem.so -DCMAKE_CXX_STANDARD=14 -DCMAKE_CXX_STANDARD_REQUIRED=ON
+            #-DBoost_USE_STATIC_LIBS=ON -DBOOST_ASIO_DISABLE_STD_EXPERIMENTAL_STRING_VIEW=1 -DCMAKE_CXX_FLAGS="-stdlib=libc++ -D_LIBCPP_DISABLE_AVAILABILITY" -DCMAKE_CXX_EXTENSIONS=OFF -DCMAKE_CXX_STANDARD_REQUIRED=ON
+            
+            # cmake .. -DCMAKE_INSTALL_PREFIX=/apollo/3rdparty/source/vsomeip/8255_llvm/out -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBOOST_ROOT=/apollo/3rdparty/source/vsomeip/8255_llvm/output/boost -DCMAKE_TOOLCHAIN_FILE=/apollo/3rdparty/source/8255/toolchain-qnx-8255.cmake  -DGTEST_ROOT=/apollo/3rdparty/source/vsomeip/8255_llvm/gtest -DBoost_INCLUDE_DIR=/apollo/3rdparty/source/vsomeip/8255_llvm/output/boost/include -DBoost_LIBRARY_DIR=/apollo/3rdparty/source/vsomeip/8255_llvm/output/boost/lib -DBoost_SYSTEM_LIBRARY=/apollo/3rdparty/source/vsomeip/8255_llvm/output/boost/lib/libboost_system.so -DBoost_THREAD_LIBRARY=/apollo/3rdparty/source/vsomeip/8255_llvm/output/boost/lib/libboost_thread.so -DBoost_FILESYSTEM_LIBRARY=/apollo/3rdparty/source/vsomeip/8255_llvm/output/boost/lib/libboost_filesystem.so -DCMAKE_CXX_STANDARD=17 -DCMAKE_CXX_STANDARD_REQUIRED=ON
 
 elif [ ${repository} = "x264" ]; then
              qnx-horizon_j6b_build_env_prepared x264
@@ -506,8 +518,8 @@ elif [ ${repository} = "libevent" ]; then
 elif [ ${repository} = "ncurses" ]; then
 
     	    qnx-horizon_j6b_build_env_prepared ncurses
-            export LD_LIBRARY_PATH="/apollo/src/sdp/target/qnx7/aarch64le/lib/libregex.so":$LD_LIBRARY_PATH
-            export LDFLAGS="-L/apollo/src/sdp/target/qnx7/aarch64le/lib"
+            export LD_LIBRARY_PATH="/apollo/src/sdp/target/qnx/aarch64le/lib/libregex.so":$LD_LIBRARY_PATH
+            export LDFLAGS="-L/apollo/src/sdp/target/qnx/aarch64le/lib"
 
 
     	    ./configure --prefix=${release_path}/${repository} --with-shared --with-pic --host=$TARGET --disable-termio --without-ada
@@ -515,7 +527,7 @@ elif [ ${repository} = "ncurses" ]; then
  elif [ ${repository} = "thrift" ]; then
 
             cd ../boost
-            sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
+sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
             ./bootstrap.sh --show-libraries
             ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
             sed -i 's/using gcc/using gcc : : \/apollo\/src\/sdp\/host\/linux\/x86_64\/usr\/bin\/aarch64-unknown-nto-qnx8.0.0-g++ : <abi>aapcs <address-model>64 <binary-format>elf <threading>multi <architecture>arm  <target-os>qnxnto /g' project-config.jam
@@ -523,7 +535,7 @@ elif [ ${repository} = "ncurses" ]; then
             # sed -i '41s/QCC/qcc/' tools/build/src/tools/qcc.jam
 
             qnx-horizon_j6b_build_env_prepared adolc
-            ./b2 toolset=gcc target-os=qnx architecture=arm address-model=64 abi=aapcs binary-format=elf link=shared variant=release threading=multi --sysroot=$QNX_TARGET --without-graph_parallel --without-mpi  cxxflags="-D_QNX_SOURCE -D_LITTLE_ENDIAN -fPIC -std=c++11 -Wno-deprecated-declarations" --prefix=${release_path}/boost  --without-python --without-coroutine --without-fiber --without-context install -j16 # --without-container  -Wc,-std=gnu++17  install -j16  linkflags="-lang-c++ -lc++" --without-container --without-log
+ ./b2 toolset=gcc target-os=qnx architecture=arm address-model=64 abi=aapcs binary-format=elf link=shared variant=release threading=multi --sysroot=$QNX_TARGET --without-graph_parallel --without-mpi  cxxflags="-D_QNX_SOURCE -D_LITTLE_ENDIAN -fPIC -std=c++11 -Wno-deprecated-declarations" --prefix=${release_path}/boost  --without-python --without-coroutine --without-fiber --without-context install -j16 # --without-container  -Wc,-std=gnu++17  install -j16  linkflags="-lang-c++ -lc++" --without-container --without-log
 
            qnx-horizon_j6b_build_env_prepared adolc
            cd ../openssl
@@ -615,25 +627,23 @@ elif [ ${repository} = "sqlite" ]; then
 
 elif [ ${repository} = "proj" ]; then
             # sqlite version need align with host (usually linux)
-            echo "dependence build openssl..."
-    	    qnx-horizon_j6b_build_env_prepared adolc
-            cd ../openssl
-            export LDFLAGS="-L${QNX_TARGET}/aarch64le/lib -lsocket -lm"
-            export LIBRARY_PATH=${QNX_TARGET}/aarch64le/lib:$LIBRARY_PATH
-
-            ./Configure linux-aarch64 no-asm no-async shared --prefix=${release_path}/openssl no-afalgeng no-docs
-            sed -i '/^CNF_EX_LIBS=/s/-ldl//g' Makefile
+           echo "dependence build openssl..."
+           qnx-horizon_j6b_build_env_prepared adolc
+           cd ../openssl
+           export LDFLAGS="-L${QNX_TARGET}/aarch64le/lib -lsocket -lm"
+           export LIBRARY_PATH=${QNX_TARGET}/aarch64le/lib:$LIBRARY_PATH
+          ./Configure linux-aarch64 no-asm no-async shared --prefix=${release_path}/openssl no-afalgeng no-docs
+           sed -i '/^CNF_EX_LIBS=/s/-ldl//g' Makefile
+           make -j16
+           make install
+           unset LDFLAGS
+           unset LIBRARY_PATH
+           qnx-horizon_j6b_build_env_prepared adolc
+           cd ../curl
+           ./buildconf -fi
+           ./configure --prefix=${release_path}/curl --with-ssl --with-ssl=${release_path}/openssl  --enable-shared --enable-static=no --host=$TARGET --enable-http LDFLAGS="-L${release_path}/openssl/lib" CPPFLAGS="-I${release_path}/openssl/include"
             make -j16
             make install
-            unset LDFLAGS
-            unset LIBRARY_PATH
-            qnx-horizon_j6b_build_env_prepared curl
-            cd ../curl
-            ./buildconf -fi
-            ./configure --prefix=${release_path}/curl --with-ssl=${release_path}/openssl  --enable-shared --enable-static=no --host=$TARGET --enable-http LDFLAGS="-Wl,-rpath-link,${release_path}/openssl/lib" CPPFLAGS="-I$QNX_TARGET/usr/include"
-            make -j16
-            make install
-
             echo "dependence build sqlite..."
             qnx-horizon_j6b_build_env_prepared adolc
             cd ../tcl8.6.0/unix
@@ -667,11 +677,13 @@ elif [ ${repository} = "proj" ]; then
             cd ../../proj
             # sed -i 's/-ldl//g' ./src/lib_proj.cmake
             sed -i '400s/.*/if(DL_LIB)/' ./src/lib_proj.cmake
-            export CMAKE_PREFIX_PATH=${release_path}/sqlite/bin/sqlite3:$CMAKE_PREFIX_PATH
+            # export CMAKE_PREFIX_PATH=${release_path}/sqlite/bin/sqlite3:$CMAKE_PREFIX_PATH
+            export CFLAGS="-I/apollo/src/output/openssl/include"
+            export LDFLAGS="-L/apollo/src/output/openssl/lib"
+            export LD_LIBRARY_PATH=/apollo/src/output/openssl/lib::$LD_LIBRARY_PATH
             cd $(mkdir build && echo build)
             ls  /usr/lib/ldqnx-64.so.2
-            cmake .. -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DEXE_SQLITE3=${release_path}/sqlite/bin/sqlite3 -DSQLITE3_INCLUDE_DIR=${release_path}/sqlite/include -DSQLITE3_LIBRARY=${release_path}/sqlite/lib/libsqlite3.so -DCURL_INCLUDE_DIR=${release_path}/curl/include -DCURL_LIBRARY=${release_path}/curl/lib/libcurl.so  -DTIFF_INCLUDE_DIR=${release_path}/libtiff/include -DTIFF_LIBRARY_RELEASE=${release_path}/libtiff/lib/libtiff.so -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DAPPLE=False
-            #cmake .. -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DEXE_SQLITE3=${rootPath}/src/sdp/target/qnx7/aarch64le/usr/bin/sqlite3 -DSQLITE3_INCLUDE_DIR=${rootPath}/src/sdp/target/qnx7/usr/include -DSQLITE3_LIBRARY=${rootPath}/src/sdp/target/qnx7/aarch64le/usr/lib/libsqlite3.so -DCURL_INCLUDE_DIR=${release_path}/curl/include -DCURL_LIBRARY=${release_path}/curl/lib/libcurl.so  -DTIFF_INCLUDE_DIR=${release_path}/libtiff/include -DTIFF_LIBRARY_RELEASE=${release_path}/libtiff/lib/libtiff.so -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DAPPLE=False
+            cmake .. -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DEXE_SQLITE3=/usr/bin/sqlite3 -DSQLITE3_INCLUDE_DIR=${release_path}/sqlite/include -DSQLITE3_LIBRARY=${release_path}/sqlite/lib/libsqlite3.so -DCURL_INCLUDE_DIR=${release_path}/curl/include -DCURL_LIBRARY=${release_path}/curl/lib/libcurl.so  -DTIFF_INCLUDE_DIR=${release_path}/libtiff/include -DTIFF_LIBRARY_RELEASE=${release_path}/libtiff/lib/libtiff.so -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DAPPLE=False -DOPENSSL_ROOT_DIR=/apollo/src/output/openssl -DOPENSSL_INCLUDE_DIR=/apollo/src/output/openssl/include -DOPENSSL_CRYPTO_LIBRARY=/apollo/src/output/openssl/lib/libcrypto.so -DOPENSSL_SSL_LIBRARY=/apollo/src/output/openssl/lib/libssl.so 
 
 elif [[ ${repository} == "aws-sdk-cpp" ]]; then
             qnx-horizon_j6b_build_env_prepared aws-sdk-cpp

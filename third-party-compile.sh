@@ -1242,9 +1242,9 @@ function linux_platform_build(){
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON 
        elif [ ${repository} = "boost" ]; then
-            sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
+             sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
             ./bootstrap.sh --prefix=${release_path}/${repository} --with-libraries=all
-            ./b2 link=shared threading=multi variant=release install -j16
+            ./b2 link=shared threading=multi variant=release --without-coroutine --without-fiber --without-context install -j16
        elif [ ${repository} = "cereal" ]; then
            cd $(mkdir build && echo build)
            sudo apt-get update
@@ -1374,7 +1374,7 @@ function linux_platform_build(){
             
             cd ../vsomeip
             cd $(mkdir build && echo build)
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBOOST_ROOT=${release_path}/boost
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBOOST_ROOT=${release_path}/boost -DGTEST_ROOT=${rootPath}/src/gtest
             
          elif [ ${repository} = "x264" ]; then
             ./configure --prefix=${release_path}/${repository} --enable-pic --enable-shared
@@ -1397,12 +1397,12 @@ function linux_platform_build(){
           
           elif [ ${repository} = "abseil-cpp" ]; then
              cd $(mkdir build && echo build)
-             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=False
+             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=False -DCMAKE_CXX_STANDARD=17 -DCMAKE_CXX_STANDARD_REQUIRED=ON
              
           elif [ ${repository} = "adolc" ]; then
     	    cd ../ColPack
     	    autoreconf -vif
-           ./configure --prefix=${release_path}/ColPack --enable-shared=yes
+           ./configure --prefix=${release_path}/${repository} --enable-shared=yes
             make -j4
             make install
             
@@ -1415,7 +1415,7 @@ function linux_platform_build(){
           
           elif [ ${repository} = "civetweb" ]; then
             cd $(mkdir BUILD && echo BUILD)
-            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Debug -DBUILD_SHARED_LIBS=ON -DCIVETWEB_BUILD_TESTING=OFF -DCIVETWEB_ENABLE_CXX=ON -DCIVETWEB_ENABLE_WEBSOCKETS=ON
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCIVETWEB_BUILD_TESTING=OFF -DCIVETWEB_ENABLE_CXX=ON -DCIVETWEB_ENABLE_WEBSOCKETS=ON
             
           elif [ ${repository} = "CLI11" ]; then
             cd $(mkdir BUILD && echo BUILD)
@@ -1435,6 +1435,35 @@ function linux_platform_build(){
 	     # cd ../../Fast-RTPS
             cd $(mkdir build_source111 && echo build_source111)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DTHIRDPARTY=ON -DCMAKE_CXX_STANDARD=11
+          
+          elif [ ${repository} = "thrift" ]; then
+             cd ../boost
+             sed -i '31s/.*/#include <boost\/serialization\/library_version_type.hpp>/' ./boost/serialization/list.hpp
+            ./bootstrap.sh --prefix=${release_path}/boost --with-libraries=all
+            ./b2 link=shared threading=multi variant=release install -j16
+    	    
+    	    cd ../openssl
+            ./config 
+            ./Configure shared --prefix=${release_path}/openssl
+            make -j4
+            make install
+           
+           
+           cd ../libevent
+    	    ./autogen.sh -ivf
+    	    ./configure --prefix=${release_path}/libevent --enable-shared --enable-static=no --with-pic --with-openssl
+    	   make -j4
+    	   make install 
+
+           cd ../thrift
+           sudo apt-get update
+           sudo apt-get install -y bison flex byacc build-essential
+           
+           export LD_LIBRARY_PATH=${release_path}/openssl/lib64:$LD_LIBRARY_PATH
+
+    	    ./bootstrap.sh
+    	    # ./configure --prefix=${release_path}/${repository} --enable-shared --with-pic --host=aarch64-none-linux-gnu
+    	    ./configure --prefix=${release_path}/${repository} --with-openssl=${release_path}/openssl --with-libevent=${release_path}/libevent --with-boost=${release_path}/boost --with-cpp=yes --with-nodejs=no --with-python=no --with-py3=no  --enable-tests=no --enable-shared --enable-static=no --with-pi
          elif [ ${repository} = "json" ]; then
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DJSON_BuildTests=OFF -DJSON_MultipleHeaders=ON
@@ -1662,7 +1691,7 @@ function lib_build(){
         platform_package $repository_name
         
     elif [[ $OS == qnx ]] && [[ $SOC == 8255 ]]; then
-        qnx-horizon-j6b_platform_build $repository_name
+        qnx-8255_platform_build $repository_name
         platform_package $repository_name
 
     elif [[ $OS == qnx ]] && [[ $SOC == horizon-j6b ]]; then
