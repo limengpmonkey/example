@@ -476,7 +476,28 @@ elif [ ${repository} = "FFmpeg" ]; then
           sed -i "17s/^/\/\//" ./config.h
           
             # --toolchain=${NDK_Path}/toolchains/llvm/prebuilt/linux-x86_64/bin #--cross-prefix=${NDK_Path}/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android-  --sysroot=${NDK_Path}/toolchains/llvm/prebuilt/linux-x86_64/sysroot 
-           
+
+elif [ ${repository} = "jemalloc" ]; then
+              ./autogen.sh 
+               android-ndk26b_build_env_prepared ${NDK_Path}
+              
+              ./configure --prefix=${release_path}/${repository} --with-pic --host=$TARGET --disable-static --enable-shared --enable-cxx --enable-prof --disable-prof-libgcc --disable-prof-gcc
+              sed -i 's/^#  define je_malloc malloc$/\/\/#  define je_malloc malloc/' include/jemalloc/jemalloc.h
+              sed -i 's/^#  define je_calloc calloc$/\/\/#  define je_calloc calloc/' include/jemalloc/jemalloc.h
+              sed -i 's/^#  define je_realloc realloc$/\/\/#  define je_realloc realloc/' include/jemalloc/jemalloc.h
+              sed -i 's/^#  define je_free free$/\/\/#  define je_free free/' include/jemalloc/jemalloc.h
+              sed -i 's/^#  define je_posix_memalign posix_memalign$/\/\/#  define je_posix_memalign posix_memalign/' include/jemalloc/jemalloc.h
+              sed -i 's/^#  define je_aligned_alloc aligned_alloc$/\/\/#  define je_aligned_alloc aligned_alloc/' include/jemalloc/jemalloc.h
+              sed -i 's/^#  define je_malloc_usable_size malloc_usable_size$/\/\/#  define je_malloc_usable_size malloc_usable_size/' include/jemalloc/jemalloc.h
+              sed -i 's/^#  define je_memalign memalign$/\/\/#  define je_memalign memalign/' include/jemalloc/jemalloc.h
+
+       
+              sed -i '4i\
+if [ "$symbol" = "je_malloc" ] || [ "$symbol" = "je_free" ] || [ "$symbol" = "je_aligned_alloc" ]; then\n\
+    echo "#define ${symbol} ${symbol}"\n\
+    continue \n\
+fi' include/jemalloc/internal/private_namespace.sh
+
 else
     echo "test"
 fi

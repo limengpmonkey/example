@@ -391,6 +391,12 @@ elif [ ${repository} = "curl" ]; then
            cd ../curl
            ./buildconf -fi
            ./configure --prefix=${release_path}/${repository} --with-ssl --with-ssl=${release_path}/openssl  --enable-shared --enable-static=no --host=$TARGET --enable-http
+
+elif [ ${repository} = "jemalloc" ]; then
+              ./autogen.sh 
+               android-ndk19c_build_env_prepared ${NDK_Path}
+              ./configure --prefix=${release_path}/${repository} --with-pic --host=$TARGET --disable-static --enable-shared --enable-cxx --enable-prof --disable-prof-libgcc --disable-prof-gcc
+
 else
     echo "test"
 fi

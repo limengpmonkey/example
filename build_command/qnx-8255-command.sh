@@ -615,14 +615,14 @@ elif [ ${repository} = "sqlite" ]; then
 
 elif [ ${repository} = "proj" ]; then
             # sqlite version need align with host (usually linux) 
-            echo "dependence build openssl..."
-    	    qnx-8255_build_env_prepared adolc
-            cd ../openssl
-            export LDFLAGS="-L${QNX_TARGET}/aarch64le/lib -lsocket -lm"
-            export LIBRARY_PATH=${QNX_TARGET}/aarch64le/lib:$LIBRARY_PATH
-           
-            ./Configure linux-aarch64 no-asm no-async shared --prefix=${release_path}/openssl no-afalgeng no-docs
-            sed -i '/^CNF_EX_LIBS=/s/-ldl//g' Makefile
+           echo "dependence build openssl..."
+            qnx-8255_build_env_prepared adolc
+           cd ../openssl
+           export LDFLAGS="-L${QNX_TARGET}/aarch64le/lib -lsocket -lm"
+           export LIBRARY_PATH=${QNX_TARGET}/aarch64le/lib:$LIBRARY_PATH
+
+          ./Configure linux-aarch64 no-asm no-async shared --prefix=${release_path}/openssl no-afalgeng no-docs
+           sed -i '/^CNF_EX_LIBS=/s/-ldl//g' Makefile
             make -j16
             make install
             unset LDFLAGS
@@ -702,6 +702,13 @@ elif [[ ${repository} == "aws-sdk-cpp" ]]; then
             cd ../aws-sdk-cpp
             cd $(mkdir build && echo build)
             cmake .. -DBUILD_ONLY="core;s3;kms;s3-encryption" -DBUILD_SHARED_LIBS=ON -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_PREFIX_PATH=${release_path} -DENABLE_TESTING=OFF -DCURL_LIBRARY=${release_path}/curl/lib/libcurl.so  -DCURL_INCLUDE_DIR=${release_path}/curl/include -DZLIB_LIBRARY=${release_path}/zlib/lib/libz.so -DZLIB_INCLUDE_DIR=${release_path}/zlib/include -DOPENSSL_ROOT_DIR=${release_path}/openssl -DOPENSSL_CRYPTO_LIBRARY=${release_path}/openssl/lib/libcrypto.so -DOPENSSL_SSL_LIBRARY=${release_path}/openssl/lib/libssl.so  -Dcrypto_SHARED_LIBRARY=${release_path}/openssl/lib/libcrypto.so -Dcrypto_INCLUDE_DIR=${release_path}/openssl/include -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8255.cmake
+            
+elif [ ${repository} = "jemalloc" ]; then
+             # ./autogen.sh 
+            export SYSROOT=$QNX_TARGET
+            qnx-8255_build_env_prepared adolc
+            ./configure --prefix=${release_path}/${repository} --host=$TARGET --disable-static --enable-shared --enable-cxx --enable-prof --disable-prof-libgcc --disable-prof-gcc CFLAGS="--sysroot=$SYSROOT -I$SYSROOT/usr/include  -D__QNX__ -D_QNX_SOURCE -D_POSIX_C_SOURCE=200112L" CXXFLAGS="--sysroot=$SYSROOT -I$SYSROOT/usr/include  -D__QNX__ -D_QNX_SOURCE -D_POSIX_C_SOURCE=200112L -std=c++11" LDFLAGS="--sysroot=$SYS_ROOT -L$SYS_ROOT/usr/lib -latomic -lc++ -lc"
+
          
 else
     echo "test"
