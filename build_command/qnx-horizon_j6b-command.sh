@@ -721,6 +721,35 @@ elif [ ${repository} = "jemalloc" ]; then
              qnx-horizon_j6b_build_env_prepared adolc
             ./configure --prefix=${release_path}/${repository} --host=$TARGET --disable-static --enable-shared --enable-cxx --enable-prof --disable-prof-libgcc --disable-prof-gcc CFLAGS="--sysroot=$SYSROOT -I$SYSROOT/usr/include  -D__QNX__ -D_QNX_SOURCE -D_POSIX_C_SOURCE=200112L" CXXFLAGS="--sysroot=$SYSROOT -I$SYSROOT/usr/include  -D__QNX__ -D_QNX_SOURCE -D_POSIX_C_SOURCE=200112L -std=c++11" LDFLAGS="--sysroot=$SYS_ROOT -L$SYS_ROOT/usr/lib -latomic -lc++ -lc"
 
+ elif [ ${repository} = "libuv" ]; then
+             #sed -i 's/qtime->nsec/qtime->sec/g' ./src/unix/qnx.c
+             sed -i 's/new_cpuinfo/cpuinfo/g' ./src/unix/qnx.c
+
+             cd $(mkdir BUILD && echo BUILD)
+             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake
+
+elif [ ${repository} = "sophus" ]; then
+           cd ../eigen
+           cd $(mkdir build && echo build)
+           echo "eigen build...."
+           pwd
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/eigen -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DBUILD_TESTING=OFF -Wno-dev -DCMAKE_CXX_FLAGS="-stdlib=libstdc++"
+           make -j4
+           make install
+           
+           cd ../../fmt
+           cd $(mkdir BUILD && echo BUILD)
+           echo "fmt build...."
+           pwd
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/fmt -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DFMT_TEST=OFF
+           make -j4
+           make install
+           
+           cd ../../sophus
+           cd $(mkdir BUILD && echo BUILD)
+           echo "sophus build...."
+           pwd
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DEIGEN3_INCLUDE_DIR=${release_path}/eigen/include/eigen3 -Dfmt_DIR=${release_path}/fmt/lib/cmake/fmt -DBUILD_SOPHUS_TESTS=OFF
 
 else
     echo "test"

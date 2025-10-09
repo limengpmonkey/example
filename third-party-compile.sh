@@ -718,7 +718,29 @@ function j6e_platform_build(){
               ./autogen.sh 
                j6e_build_env_prepared
               ./configure --prefix=${release_path}/${repository} --with-pic --host=aarch64-none-linux-gnu --disable-static --enable-shared --enable-cxx --enable-prof --disable-prof-libgcc --disable-prof-gcc
-
+       
+       elif [ ${repository} = "sophus" ]; then
+           cd ../eigen
+           cd $(mkdir build && echo build)
+           echo "eigen build...."
+           pwd
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/eigen -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+           make -j4
+           make install
+           
+           cd ../../fmt
+           cd $(mkdir BUILD && echo BUILD)
+           echo "fmt build...."
+           pwd
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/fmt -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+           make -j4
+           make install
+           
+           cd ../../sophus
+           cd $(mkdir BUILD && echo BUILD)
+           echo "sophus build...."
+           pwd
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -DEIGEN3_INCLUDE_DIR=${release_path}/eigen/include/eigen3 -Dfmt_DIR=${release_path}/fmt/lib/cmake/fmt -DBUILD_SOPHUS_TESTS=OFF
           
         else
            echo "test"
@@ -1226,7 +1248,29 @@ function sa8620_platform_build(){
               ./autogen.sh 
                sa8620_build_env_prepared jemalloc
               ./configure --prefix=${release_path}/${repository} --with-pic --host=$TARGET --disable-static --enable-shared --enable-cxx --enable-prof --disable-prof-libgcc --disable-prof-gcc
-
+         
+         elif [ ${repository} = "sophus" ]; then
+           cd ../eigen
+           cd $(mkdir build && echo build)
+           echo "eigen build...."
+           pwd
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/eigen -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
+           make -j4
+           make install
+           
+           cd ../../fmt
+           cd $(mkdir BUILD && echo BUILD)
+           echo "fmt build...."
+           pwd
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/fmt -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
+           make -j4
+           make install
+           
+           cd ../../sophus
+           cd $(mkdir BUILD && echo BUILD)
+           echo "sophus build...."
+           pwd
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s" -DEIGEN3_INCLUDE_DIR=${release_path}/eigen/include/eigen3 -Dfmt_DIR=${release_path}/fmt/lib/cmake/fmt
           
         else
            echo "test"
@@ -1526,6 +1570,33 @@ function linux_platform_build(){
           elif [ ${repository} = "jemalloc" ]; then
               ./autogen.sh 
               ./configure --prefix=${release_path}/${repository} --disable-static --enable-shared --enable-cxx --enable-prof --disable-prof-libgcc --disable-prof-gcc
+              
+         elif [ ${repository} = "libuv" ]; then
+            cd $(mkdir BUILD && echo BUILD)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+        
+         elif [ ${repository} = "sophus" ]; then
+           cd ../eigen
+           cd $(mkdir build && echo build)
+           echo "eigen build...."
+           pwd
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/eigen -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON 
+           make -j4
+           make install
+           
+           cd ../../fmt
+           cd $(mkdir BUILD && echo BUILD)
+           echo "fmt build...."
+           pwd
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/fmt -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON 
+           make -j4
+           make install
+           
+           cd ../../sophus
+           cd $(mkdir BUILD && echo BUILD)
+           echo "sophus build...."
+           pwd
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DEIGEN3_INCLUDE_DIR=${release_path}/eigen/include/eigen3 -Dfmt_DIR=${release_path}/fmt/lib/cmake/fmt
 
           
       
@@ -1625,6 +1696,7 @@ function package_rule()
          || [ ${repo_name} == "eigen" ] \
          || [ ${repo_name} == "gtsam" ] \
          || [ ${repo_name} == "abseil-cpp" ] \
+         || [ ${repo_name} == "libuv" ] \
          || [ ${repo_name} == "ceres-solver" ] \
          || [ ${repo_name} == "aws-sdk-cpp" ] \
          || [ ${repo_name} == "gtest" ]; then

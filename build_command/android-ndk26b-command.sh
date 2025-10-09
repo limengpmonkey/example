@@ -498,6 +498,29 @@ if [ "$symbol" = "je_malloc" ] || [ "$symbol" = "je_free" ] || [ "$symbol" = "je
     continue \n\
 fi' include/jemalloc/internal/private_namespace.sh
 
+elif [ ${repository} = "sophus" ]; then
+           cd ../eigen
+           cd $(mkdir build && echo build)
+           echo "eigen build...."
+           pwd
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/eigen -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-34
+           make -j4
+           make install
+           
+           cd ../../fmt
+           cd $(mkdir BUILD && echo BUILD)
+           echo "fmt build...."
+           pwd
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/fmt -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-34 -DFMT_TEST=OFF
+           make -j4
+           make install
+           
+           cd ../../sophus
+           cd $(mkdir BUILD && echo BUILD)
+           echo "sophus build...."
+           pwd
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-34 -DEIGEN3_INCLUDE_DIR=${release_path}/eigen/include/eigen3 -Dfmt_DIR=${release_path}/fmt/lib/cmake/fmt
+
 else
     echo "test"
 fi

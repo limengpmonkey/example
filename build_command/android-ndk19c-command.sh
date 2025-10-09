@@ -397,6 +397,29 @@ elif [ ${repository} = "jemalloc" ]; then
                android-ndk19c_build_env_prepared ${NDK_Path}
               ./configure --prefix=${release_path}/${repository} --with-pic --host=$TARGET --disable-static --enable-shared --enable-cxx --enable-prof --disable-prof-libgcc --disable-prof-gcc
 
+elif [ ${repository} = "sophus" ]; then
+           cd ../eigen
+           cd $(mkdir build && echo build)
+           echo "eigen build...."
+           pwd
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/eigen -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28
+           make -j4
+           make install
+           
+           cd ../../fmt
+           cd $(mkdir BUILD && echo BUILD)
+           echo "fmt build...."
+           pwd
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/fmt -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28
+           make -j4
+           make install
+           
+           cd ../../sophus
+           cd $(mkdir BUILD && echo BUILD)
+           echo "sophus build...."
+           pwd
+           cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${ANDROID_TOOL_CHAIN_PATH} -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DEIGEN3_INCLUDE_DIR=${release_path}/eigen/include/eigen3 -Dfmt_DIR=${release_path}/fmt/lib/cmake/fmt
+
 else
     echo "test"
 fi

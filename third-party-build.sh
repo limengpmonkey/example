@@ -232,7 +232,17 @@ function lib_get(){
                 rm -rf gflags
             fi
             git clone ${thirdParty_intranet_URL}gflags.git -b v2.2.2
-      
+    elif [[ ${repository_name} == "sophus" ]]; then
+            if [ -d "eigen" ];then
+                rm -rf eigen
+            fi
+            git clone ${thirdParty_intranet_URL}eigen.git -b 3.3.7
+            
+            if [ -d "fmt" ];then
+                rm -rf fmt
+            fi
+            git clone ${thirdParty_intranet_URL}fmt.git -b 6.0.0
+            
      elif [[ ${repository_name} == "FFmpeg" ]]; then
             #wget http://inspurobject.navinfo.com:8009/houyi-mirrors/deps_third_party/ffmpeg/x264-snapshot-20180730-2245-stable.tar.bz2
             #tar -xjvf x264-snapshot-20180730-2245-stable.tar.bz2 
