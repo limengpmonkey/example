@@ -1,0 +1,323 @@
+manifest:
+  remotes:
+    - name: 3rdSource
+      url-base: git@codehub.devcloud.cn-north-4.huaweicloud.com:2e2c25f56396439aa2cf8a8d7e68f2c7/ThirdParty/3rdSource
+    - name: 2rdSource
+      url-base: git@codehub.devcloud.cn-north-4.huaweicloud.com:2e2c25f56396439aa2cf8a8d7e68f2c7/ThirdParty/2rdSource
+    - name: Ipopt
+      url-base:  git@codehub.devcloud.cn-north-4.huaweicloud.com:2e2c25f56396439aa2cf8a8d7e68f2c7/ThirdParty/3rdSource/coin-or-tools
+
+  projects:
+    - name: fastrtps
+      remote: 2rdSource
+      revision: 1.5.0
+      path: src/fastrtps
+
+    - name: libcgroup
+      remote: 3rdSource
+      revision: release-3.2
+      path: src/libcgroup
+    - name: flann
+      remote: 3rdSource
+      revision: patch/flann_cpp_no_source
+      path: src/flann
+    - name: unzip
+      remote: 3rdSource
+      revision: master
+      path: src/unzip
+    - name: sophus
+      remote: 3rdSource
+      revision: master
+      path: src/sophus
+    - name: libuv
+      remote: 3rdSource
+      revision: master
+      path: src/libuv
+    - name: glog
+      remote: 3rdSource
+      revision: v0.5.0
+      path: src/glog
+    - name: jemalloc
+      remote: 3rdSource
+      revision: master
+      path: src/jemalloc
+    - name: python
+      remote: 3rdSource
+      revision: master
+      path: src/python
+    - name: aws-sdk-cpp
+      remote: 3rdSource
+      revision: 1.11.53
+      path: src/aws-sdk-cpp
+    - name: gtsam
+      remote: 3rdSource
+      revision: v4.0.2_for_vslam2
+      path: src/gtsam
+
+    - name: HSL
+      remote: Ipopt
+      revision: master
+      path: src/HSL
+    - name: ASL
+      remote: Ipopt
+      revision: master
+      path: src/ASL
+    - name: Mumps
+      remote: Ipopt
+      revision: master
+      path: src/Mumps
+    - name: Metis
+      remote: Ipopt
+      revision: master
+      path: src/Metis
+    - name: Lapack
+      remote: Ipopt
+      revision: master
+      path: src/Lapack
+    - name: Blas
+      remote: Ipopt
+      revision: master
+      path: src/Blas
+    - name: libxext
+      remote: 3rdSource
+      revision: master
+      path: src/libxext
+    - name: libxi
+      remote: 3rdSource
+      revision: master
+      path: src/libxi
+    - name: libX11
+      remote: 3rdSource
+      revision: master
+      path: src/libX11
+    - name: libglvnd
+      remote: 3rdSource
+      revision: master
+      path: src/libglvnd
+
+    - name: json
+      remote: 3rdSource
+      revision: master
+      path: src/json
+    - name: thrift
+      remote: 3rdSource
+      revision: v0.16.0
+      path: src/thrift
+    - name: libevent
+      remote: 3rdSource
+      revision: release-2.1.12-stable
+      path: src/libevent
+    - name: libpng
+      remote: 3rdSource
+      revision: master
+      path: src/libpng
+    - name: ethzasl_apriltag2
+      remote: 3rdSource
+      revision: v3.2.0
+      path: src/ethzasl_apriltag2
+    - name: protobuf
+      remote: 3rdSource
+      revision: v3.14.0
+      path: src/protobuf
+    - name: cpplint
+      remote: 3rdSource
+      revision: 1.5.2
+      path: src/cpplint
+    - name: CLI11
+      remote: 3rdSource
+      revision: v2.3.1
+      path: src/CLI11
+    - name: clipp
+      remote: 3rdSource
+      revision: v1.2.3
+      path: src/clipp
+    - name: benchmark
+      remote: 3rdSource
+      revision: v1.5.1
+      path: src/benchmark
+
+    - name: abseil-cpp
+      remote: 3rdSource
+      revision: 220220623.1
+      path: src/abseil-cpp
+    - name: x265
+      remote: 3rdSource
+      revision: 3.4
+      path: src/x265
+    - name: x264
+      remote: 3rdSource
+      revision: stable
+      path: src/x264
+    - name: vsomeip
+      remote: 3rdSource
+      revision: 3.4.10
+      path: src/vsomeip
+    - name: rply
+      remote: 3rdSource
+      revision: 1.1.4
+      path: src/rply
+    - name: nanopb
+      remote: 3rdSource
+      revision: nanopb-0.3.9
+      path: src/nanopb
+    - name: mozjpeg
+      remote: 3rdSource
+      revision: v4.0.3
+      path: src/mozjpeg
+    - name: lz4
+      remote: 3rdSource
+      revision: v1.9.3
+      path: src/lz4
+    - name: log4cplus
+      remote: 3rdSource
+      revision: REL_2_1_2
+      path: src/log4cplus
+    - name: qpOASES
+      remote: 3rdSource
+      revision: releases/3.2.1
+      path: src/qpOASES
+
+    - name: libyuv  #master
+      remote: 3rdSource
+      revision: master
+      path: src/libyuv
+    - name: jsoncpp
+      remote: 3rdSource
+      revision: 1.9.5
+      path: src/jsoncpp
+    - name: FFmpeg
+      remote: 3rdSource
+      revision: n3.4
+      path: src/FFmpeg
+    - name: cereal
+      remote: 3rdSource
+      revision: v1.3.2
+      path: src/cereal
+    - name: boost
+      remote: 3rdSource
+      revision: boost-1.74.0
+      path: src/boost
+    - name: apriltag
+      remote: 3rdSource
+      revision: v3.2.0
+      path: src/apriltag
+    - name: breakpad
+      remote: 3rdSource
+      revision: vf7428bc397
+      path: src/breakpad
+    #- name: fastrtps
+    #  remote: 3rdSource
+    #  revision: master
+    #  path: src/fastrtps
+    - name: zlib
+      remote: 3rdSource
+      revision: v1.2.12
+      path: src/zlib
+    - name: libtiff
+      remote: 3rdSource
+      revision: master
+      path: src/libtiff
+
+    - name: eigen
+      remote: 3rdSource
+      revision: 3.3.7
+      path: src/eigen
+    - name: ColPack
+      remote: 3rdSource
+      revision: master
+      path: src/ColPack
+    - name: fastcdr
+      remote: 3rdSource
+      revision: v1.0.7
+      path: src/fastcdr
+    - name: android-ifaddrs
+      remote: 3rdSource
+      revision: master
+      path: src/android-ifaddrs
+    - name: asio
+      remote: 3rdSource
+      revision: master
+      path: src/asio
+    - name: sqlite
+      remote: 3rdSource
+      revision: master
+      path: src/sqlite
+    - name: opencv_contrib
+      remote: 3rdSource
+      revision: 4.1.1
+      path: src/opencv_contrib
+    - name: qdldl
+      remote: 3rdSource
+      revision: master
+      path: src/qdldl
+    - name: proj
+      remote: 3rdSource
+      revision: 7.1.0
+      path: src/proj
+    - name: tinyxml2
+      remote: 3rdSource
+      revision: 6.0.0
+      path: src/tinyxml2
+    - name: uuid
+      remote: 3rdSource
+      revision: 1.0.3
+      path: src/uuid
+    - name: yaml-cpp
+      remote: 3rdSource
+      revision: 0.8.0
+      path: src/yaml-cpp
+    - name: osqp
+      remote: 3rdSource
+      revision: v0.6.2
+      path: src/osqp
+    - name: gperftools
+      remote: 3rdSource
+      revision: gperftools-2.10
+      path: src/gperftools
+    
+    - name: openssl
+      remote: 3rdSource
+      revision: openssl-3.4.0 
+      path: src/openssl
+    - name: opencv
+      remote: 3rdSource
+      revision: 4.1.1
+      path: src/opencv
+    - name: ipopt
+      remote: 3rdSource
+      revision: releases/3.12.9
+      path: src/ipopt
+    - name: ncurses
+      remote: 3rdSource
+      revision: v6.3
+      path: src/ncurses
+    - name: fmt
+      remote: 3rdSource
+      revision: 6.0.0
+      path: src/fmt
+    - name: curl
+      remote: 3rdSource
+      revision: curl-7_84_0
+      path: src/curl
+    - name: civetweb
+      remote: 3rdSource
+      revision: v1.11
+      path: src/civetweb
+    - name: ceres-solver
+      remote: 3rdSource
+      revision: 2.1.0
+      path: src/ceres-solver
+    - name: adolc
+      remote: 3rdSource
+      revision: releases/2.6.3
+      path: src/adolc
+    - name: gtest
+      remote: 3rdSource
+      revision: release-1.12.1
+      path: src/gtest
+    - name: gflags
+      remote: 3rdSource
+      revision: v2.2.2
+      path: src/gflags
+
+    
