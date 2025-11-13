@@ -19,7 +19,7 @@ manifest:
       path: src/libcgroup
     - name: flann
       remote: 3rdSource
-      revision: patch/flann_cpp_no_source
+      revision: 1.6.11  #???
       path: src/flann
     - name: unzip
       remote: 3rdSource
@@ -47,7 +47,7 @@ manifest:
       path: src/python
     - name: aws-sdk-cpp
       remote: 3rdSource
-      revision: 1.11.53
+      revision: 1.11.530
       path: src/aws-sdk-cpp
     - name: gtsam
       remote: 3rdSource
@@ -56,7 +56,7 @@ manifest:
 
     - name: HSL
       remote: Ipopt
-      revision: master
+      revision: releases/1.5.0  #???
       path: src/HSL
     - name: ASL
       remote: Ipopt
@@ -113,7 +113,7 @@ manifest:
       path: src/libpng
     - name: ethzasl_apriltag2
       remote: 3rdSource
-      revision: v3.2.0
+      revision: master #ok
       path: src/ethzasl_apriltag2
     - name: protobuf
       remote: 3rdSource
@@ -321,3 +321,16 @@ manifest:
       path: src/gflags
 
     
+
+
+
+
+
+
+
+
+
+
+
+
+  
