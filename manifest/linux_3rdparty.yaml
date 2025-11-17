@@ -12,22 +12,26 @@ manifest:
       remote: 2rdSource
       revision: 1.5.0
       path: src/fastrtps
+    - name: qpoases_e
+      remote: 2rdSource
+      revision: 3.1.2
+      path: src/qpoases_e
 
     - name: libcgroup
       remote: 3rdSource
-      revision: release-3.2
+      revision: v3.1.0
       path: src/libcgroup
     - name: flann   
       remote: 3rdSource
-      revision: 1.6.11  #???
+      revision: 1.6.11
       path: src/flann
     - name: unzip
       remote: 3rdSource
-      revision: master
+      revision: '6.0'
       path: src/unzip
     - name: sophus
       remote: 3rdSource
-      revision: master
+      revision: 1.22.10
       path: src/sophus
     - name: libuv
       remote: 3rdSource
@@ -39,11 +43,11 @@ manifest:
       path: src/glog
     - name: jemalloc
       remote: 3rdSource
-      revision: master
+      revision: 5.3.0
       path: src/jemalloc
     - name: python
       remote: 3rdSource
-      revision: master
+      revision: 3.6.9
       path: src/python
     - name: aws-sdk-cpp
       remote: 3rdSource
@@ -53,51 +57,50 @@ manifest:
       remote: 3rdSource
       revision: v4.0.2_for_vslam2
       path: src/gtsam
-
     - name: HSL
       remote: Ipopt
-      revision: releases/1.5.0  #???
+      revision: releases/1.5.0
       path: src/HSL
     - name: ASL
       remote: Ipopt
-      revision: master
+      revision: releases/1.3.0
       path: src/ASL
     - name: Mumps
       remote: Ipopt
-      revision: master
+      revision: releases/1.6.0
       path: src/Mumps
     - name: Metis
       remote: Ipopt
-      revision: master
+      revision: releases/1.3.0
       path: src/Metis
     - name: Lapack
       remote: Ipopt
-      revision: master
+      revision: releases/1.5.0
       path: src/Lapack
     - name: Blas
       remote: Ipopt
-      revision: master
+      revision: releases/1.4.0
       path: src/Blas
     - name: libxext
       remote: 3rdSource
-      revision: master
+      revision: libXext-1.3.0
       path: src/libxext
     - name: libxi
       remote: 3rdSource
-      revision: master
+      revision: libXi-1.8.2
       path: src/libxi
     - name: libX11
       remote: 3rdSource
-      revision: master
+      revision: libX11-1.8.4
       path: src/libX11
     - name: libglvnd
       remote: 3rdSource
-      revision: master
+      revision: v1.3.4
       path: src/libglvnd
 
     - name: json
       remote: 3rdSource
-      revision: master
+      revision: v3.8.0
       path: src/json
     - name: thrift
       remote: 3rdSource
@@ -109,15 +112,15 @@ manifest:
       path: src/libevent
     - name: libpng
       remote: 3rdSource
-      revision: master
+      revision: v1.6.46
       path: src/libpng
     - name: ethzasl_apriltag2
       remote: 3rdSource
-      revision: master #ok
+      revision: v3.2.0
       path: src/ethzasl_apriltag2
     - name: protobuf
       remote: 3rdSource
-      revision: v3.14.0
+      revision: v21.7
       path: src/protobuf
     - name: cpplint
       remote: 3rdSource
@@ -177,7 +180,7 @@ manifest:
       revision: releases/3.2.1
       path: src/qpOASES
 
-    - name: libyuv  #master
+    - name: libyuv  
       remote: 3rdSource
       revision: master
       path: src/libyuv
@@ -205,17 +208,14 @@ manifest:
       remote: 3rdSource
       revision: vf7428bc397
       path: src/breakpad
-    #- name: fastrtps
-    #  remote: 3rdSource
-    #  revision: master
-    #  path: src/fastrtps
+
     - name: zlib
       remote: 3rdSource
       revision: v1.2.12
       path: src/zlib
     - name: libtiff
       remote: 3rdSource
-      revision: master
+      revision: v4.0.9
       path: src/libtiff
 
     - name: eigen
@@ -224,7 +224,7 @@ manifest:
       path: src/eigen
     - name: ColPack
       remote: 3rdSource
-      revision: master
+      revision: v1.0.10
       path: src/ColPack
     - name: fastcdr
       remote: 3rdSource
@@ -234,13 +234,9 @@ manifest:
       remote: 3rdSource
       revision: master
       path: src/android-ifaddrs
-    - name: asio
-      remote: 3rdSource
-      revision: master
-      path: src/asio
     - name: sqlite
       remote: 3rdSource
-      revision: master
+      revision: version-3.39.2
       path: src/sqlite
     - name: opencv_contrib
       remote: 3rdSource
@@ -248,7 +244,7 @@ manifest:
       path: src/opencv_contrib
     - name: qdldl
       remote: 3rdSource
-      revision: master
+      revision: v0.1.3
       path: src/qdldl
     - name: proj
       remote: 3rdSource
@@ -319,24 +315,50 @@ manifest:
       remote: 3rdSource
       revision: v2.2.2
       path: src/gflags
+    
+     - name: libzmq
+      remote: 3rdSource
+      revision: v4.3.4
+      path: src/libzmq
+     - name: toml11
+      remote: 3rdSource
+      revision: v3.7.1
+      path: src/toml  
+     - name: libjpeg-turbo
+      remote: 3rdSource
+      revision: v1.5.2
+      path: src/libjpeg 
+    - name: libuv
+      remote: 3rdSource
+      revision: v1.51.0
+      path: src/uv
+    - name: glew
+      remote: 3rdSource
+      revision: v2.2.0
+      path: src/glew
+    - name: glfw
+      remote: 3rdSource
+      revision: v3.3
+      path: src/glfw  
+    - name: tf2
+      remote: 3rdSource
+      revision: 0.5.16
+      path: src/tf2
+    - name: flann
+      remote: 3rdSource
+      revision: 1.6.11
+      path: src/flann_cpp
 
-    #- name: absl
-    #- name: glew
-    #- name: glfw
-    #- name: libzmq
-    #- name: nlohmann-json
-    #- name: qpoases_e
-    #- name: tf2
-    #- name: toml
+      
+
+
+
     #- name: weston
-    #- name: flann_cpp
-    #- name: libjpeg
     #- name: nvidia
     #- name: nvidia_cuda
     #- name: nvidia_nvml
     #- name: tensorrt
     #- name: ucp
-    #- name: uv
 
 
     
