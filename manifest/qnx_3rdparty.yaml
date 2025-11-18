@@ -12,7 +12,7 @@ manifest:
       remote: 2rdSource
       revision: 1.5.0
       path: src/fastrtps
-    - name: qpoases_e
+    - name: qpOASES_e
       remote: 2rdSource
       revision: 3.1.2
       path: src/qpoases_e
@@ -24,7 +24,7 @@ manifest:
     - name: flann   
       remote: 3rdSource
       revision: 1.6.11
-      path: src/flann
+      path: src/flann_cpp
     - name: unzip
       remote: 3rdSource
       revision: '6.0'
@@ -70,7 +70,7 @@ manifest:
     - name: json
       remote: 3rdSource
       revision: v3.8.0
-      path: src/json
+      path: src/nlohmann-json
     - name: thrift
       remote: 3rdSource
       revision: v0.16.0
@@ -83,10 +83,10 @@ manifest:
       remote: 3rdSource
       revision: v1.6.46
       path: src/libpng
-    - name: ethzasl_apriltag2
+    - name: apriltag
       remote: 3rdSource
       revision: v3.2.0
-      path: src/ethzasl_apriltag2
+      path: src/apriltag
     - name: protobuf
       remote: 3rdSource
       revision: v21.7
@@ -98,7 +98,7 @@ manifest:
     - name: CLI11
       remote: 3rdSource
       revision: v2.3.1
-      path: src/CLI11
+      path: src/cli11
     - name: clipp
       remote: 3rdSource
       revision: v1.2.3
@@ -111,7 +111,7 @@ manifest:
     - name: abseil-cpp
       remote: 3rdSource
       revision: '220220623.1'
-      path: src/abseil-cpp
+      path: src/absl
     - name: x265
       remote: 3rdSource
       revision: '3.4'
@@ -147,7 +147,7 @@ manifest:
     - name: qpOASES
       remote: 3rdSource
       revision: releases/3.2.1
-      path: src/qpOASES
+      path: src/qpoases
 
     - name: libyuv  
       remote: 3rdSource
@@ -160,7 +160,7 @@ manifest:
     - name: FFmpeg
       remote: 3rdSource
       revision: n3.4
-      path: src/FFmpeg
+      path: src/ffmpeg
     - name: cereal
       remote: 3rdSource
       revision: v1.3.2
@@ -309,7 +309,3 @@ manifest:
       remote: 3rdSource
       revision: 0.5.16
       path: src/tf2
-    - name: flann
-      remote: 3rdSource
-      revision: 1.6.11
-      path: src/flann_cpp
