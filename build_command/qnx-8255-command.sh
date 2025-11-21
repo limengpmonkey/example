@@ -465,6 +465,18 @@ elif [ ${repository} = "fastcdr" ]; then
              # sa8620_build_env_prepared fastcdr
              cd $(mkdir BUILD && echo BUILD)
              cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8255.cmake
+
+elif [ ${repository} = "fastrtps" ]; then
+             cd Fast-DDS
+             pwd
+             cd $(mkdir build && echo build)
+             cmake ..  -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8255.cmake -Wno-dev -DTHIRDPARTY=ON -DCMAKE_CXX_STANDARD=11
+             make -j4
+             make install
+             cd ../thirdparty/fastcdr
+             cd $(mkdir build && echo build)
+             cmake ..  -DCMAKE_INSTALL_PREFIX=${release_path}/fastcdr -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-8255.cmake
+             
 #error: code adjust
   elif [ ${repository} = "gperftools" ]; then
     	    

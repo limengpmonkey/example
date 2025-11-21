@@ -348,6 +348,13 @@ elif [ ${repository} = "lz4" ]; then
             qnx-horizon_j6b_build_env_prepared lz4
             ARGUMENTS_INSTALL="PREFIX=${release_path}/${repository}"
 
+elif [ ${repository} = "unzip" ]; then
+            qnx-horizon_j6b_build_env_prepared unzip
+            cp unix/Makefile .
+            make -f Makefile generic
+            ARGUMENTS_INSTALL="PREFIX=${release_path}/${repository}"
+            make install ${ARGUMENTS_INSTALL}
+
 elif [ ${repository} = "zlib" ]; then
             qnx-horizon_j6b_build_env_prepared zlib
             cd $(mkdir build && echo build)
@@ -455,6 +462,7 @@ elif [ ${repository} = "abseil-cpp" ]; then
             # export CXXFLAGS="-D_XOPEN_SOURCE=600"
             # sed -i '/^add_subdirectory(time)/s/^/#/' absl/CMakeLists.txt
             # export CXXFLAGS="-D_REENTRANT"
+            ## sed -i 's/#define ABSL_OPTION_USE_STD_STRING_VIEW 2/#define ABSL_OPTION_USE_STD_STRING_VIEW 0/g' ./absl/base/options.h
              cd $(mkdir build && echo build)
              # sed -i '43i#include <limits>' ../absl/synchronization/internal/graphcycles.cc
             # sed -i '44i#include <cstdint>' ../absl/synchronization/internal/graphcycles.cc
@@ -477,6 +485,21 @@ elif [ ${repository} = "fastcdr" ]; then
              # sa8620_build_env_prepared fastcdr
              cd $(mkdir BUILD && echo BUILD)
              cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake
+
+elif [ ${repository} = "fastrtps" ]; then
+             cd Fast-DDS
+             sed -i 's/minor(/minor_code(/g' /apollo/src/fastrtps/Fast-DDS/include/fastrtps/rtps/exceptions/Exception.h
+             sed -i 's/minor(/minor_code(/g' /apollo/src/fastrtps/Fast-DDS/src/cpp/rtps/exceptions/Exception.cpp
+             pwd
+             cd $(mkdir build && echo build)
+             cmake ..  -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -Wno-dev -DTHIRDPARTY=ON -DCMAKE_CXX_STANDARD=11
+             make -j4
+             make install
+             cd ../thirdparty/fastcdr
+             cd $(mkdir build && echo build)
+             cmake ..  -DCMAKE_INSTALL_PREFIX=${release_path}/fastcdr -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake
+             
+             
 #error: code adjust
   elif [ ${repository} = "gperftools" ]; then
 
@@ -750,6 +773,86 @@ elif [ ${repository} = "sophus" ]; then
            echo "sophus build...."
            pwd
            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DEIGEN3_INCLUDE_DIR=${release_path}/eigen/include/eigen3 -Dfmt_DIR=${release_path}/fmt/lib/cmake/fmt -DBUILD_SOPHUS_TESTS=OFF
+
+elif [ ${repository} = "libcgroup" ]; then
+        qnx-horizon_j6b_build_env_prepared libcgroup
+        cp -r ../gtest/* ./googletest
+        cd googletest
+        cmake -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DBUILD_SHARED_LIBS=ON .
+        make 
+        cd ..
+        
+        sudo apt update
+        sudo apt install -y bison flex m4 autoconf automake
+        
+        sed -i '13,20 s/^/#/' bootstrap.sh
+        sed -i '27s/$/ --host=$TARGET/' bootstrap.sh
+        # sed -i 's/\bparse\.c\b/parse.tab.c/g' ./src/Makefile.am
+        # sed -i 's/\bparse\.h\b/parse.tab.h/g' ./src/Makefile.am
+
+        
+       # sed -i 's/git checkout release-1\.8\.0/git checkout release-1.12.1/g' bootstrap.sh
+        # sed -i 's/cmake -DBUILD_SHARED_LIBS=ON/cmake -DCMAKE_TOOLCHAIN_FILE=${rootPath}\/env_for_build\/build_config\/toolchain-qnx-horizon_j6b.cmake -DBUILD_SHARED_LIBS=ON/g' bootstrap.sh
+       # sed -i 's#https://github.com/google/googletest.git#https://codehub.devcloud.cn-north-4.huaweicloud.com/2e2c25f56396439aa2cf8a8d7e68f2c7/ThirdParty/3rdSource/gtest.git#g' .gitmodules
+        ./bootstrap.sh
+        echo "wwwwwwwwwwwwwwwwwwwwwwww"
+        sed -i '18857,18862 s/^/#/' configure
+        export PATH=/usr/bin:$PATH
+        ./configure --prefix=${release_path}/${repository} --enable-shared=yes --host=$TARGET --disable-pam M4=/usr/bin/m4 YACC=/usr/bin/bison
+        make 
+        cd src
+        ln -sf parse.tab.c parse.c
+        ln -sf parse.tab.h parse.h
+        cd ..
+        sed -i '/#include <features.h>/d' ./include/libcgroup/error.h
+        sed -i '/#include <features.h>/d' ./include/libcgroup/init.h
+        sed -i '/#include <features.h>/d' ./include/libcgroup/iterators.h
+        sed -i '/#include <features.h>/d' ./include/libcgroup/groups.h
+        sed -i '/#include <features.h>/d' ./include/libcgroup/log.h
+        sed -i '/#include <features.h>/d' ./include/libcgroup/tasks.h
+        sed -i '/#include <features.h>/d' ./include/libcgroup/tools.h
+        sed -i '/#include <features.h>/d' ./include/libcgroup/config.h
+        sed -i '/#include <stdbool.h>/a #include <stdint.h>\n#ifndef u_int64_t\ntypedef uint64_t u_int64_t;\n#endif' /apollo/src/libcgroup/include/libcgroup/groups.h
+        sed -i '/#include <mntent.h>/d' ./src/libcgroup-internal.h
+        sed -i '/#include <fts.h>/d' ./src/libcgroup-internal.h
+
+
+        echo "wwwwwwwwwwwwwwwwww2"
+
+
+elif [ ${repository} = "ad-rss-lib" ]; then
+        cd $(mkdir BUILD && echo BUILD)
+        cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DBUILD_TESTING=OFF
+
+
+elif [ ${repository} = "metis" ]; then
+     cd ../GKlib
+     sed -i '32c\set(GKlib_COPTIONS "${GKlib_COPTIONS} -march=armv8-a -mtune=generic")' GKlibSystem.cmake
+     sed -i '16c\target_link_libraries(${prog} GKlib regex m)' ./test/CMakeLists.txt
+
+     cd $(mkdir BUILD && echo BUILD)
+        cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/GKlib -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DGKREGEX=OFF -DPCRE=OFF
+     make -j4
+     make install
+     
+     cd ../../metis
+     qnx-horizon_j6b_build_env_prepared metis
+     
+     sed -i '52c\add_subdirectory("build/xinclude")' CMakeLists.txt
+ #sed -i '37a\
+#elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|aarch64le")\
+ # set(GK_COPTIONS "${GK_COPTIONS} -march=armv8-a -mtune=generic")' ./conf/gkbuild.cmake
+  
+  sed -i '39c\set(GK_COPTIONS "${GK_COPTIONS} -march=armv8-a -mtune=generic")' ./conf/gkbuild.cmake
+  sed -i 's/target_link_libraries(${prog} metis GKlib m)/target_link_libraries(${prog} metis GKlib m regex)/g' ./programs/CMakeLists.txt  
+  sed -i '242c\#if !defined(MACOS) && !defined(_QNX_SOURCE)' ./programs/gpmetis.c
+  sed -i '175c\#if !defined(MACOS) && !defined(_QNX_SOURCE)' ./programs/ndmetis.c
+  sed -i '191c\#if !defined(MACOS) && !defined(_QNX_SOURCE)' ./programs/mpmetis.c
+  export CFLAGS="-D_QNX_SOURCE"
+  make config shared=1 cc=$CC prefix=${release_path}/${repository} gklib_path=${release_path}/GKlib i64=1 r64=1 
+
+      # cd $(mkdir BUILD && echo BUILD)
+      # cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-qnx-horizon_j6b.cmake -DGKLIB_PATH:PATH=${release_path}/GKlib
 
 else
     echo "test"

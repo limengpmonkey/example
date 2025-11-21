@@ -285,11 +285,11 @@ manifest:
       revision: v2.2.2
       path: src/gflags
     
-     - name: libzmq
+    - name: libzmq
       remote: 3rdSource
       revision: v4.3.4
       path: src/libzmq
-     - name: toml11
+    - name: toml11
       remote: 3rdSource
       revision: v3.7.1
       path: src/toml  

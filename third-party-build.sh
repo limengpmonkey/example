@@ -4,6 +4,7 @@
 set -o pipefail
 
 thirdParty_intranet_URL="git@codehub.devcloud.cn-north-4.huaweicloud.com:2e2c25f56396439aa2cf8a8d7e68f2c7/ThirdParty/3rdSource/"
+secondParty_intranet_URL="git@codehub.devcloud.cn-north-4.huaweicloud.com:2e2c25f56396439aa2cf8a8d7e68f2c7/ThirdParty/2rdSource/"
 testURL="https://devcloud.cn-north-4.huaweicloud.com"
 
 lib="N"
@@ -11,6 +12,7 @@ OS="N"
 SOC="N"
 VERSION="N"
 
+yamlParser_script="../env_for_build/parser/yaml_parser.py"
 # cd /apollo 
 pwd
 
@@ -60,7 +62,7 @@ while true; do
         shift;
         OS=$1
         [[ ! $OS =~ linux|android|android-r26|qnx ]] && {
-            echo "os value must be: linux、android、android-r26、qnx"
+            echo "os value must be: linux, android, android-r26, qnx"
             exit 1
         }
         ;;
@@ -106,6 +108,28 @@ fi
 rm -rf src
 mkdir -p src
 cd src
+
+function version_get(){
+    local repository_name=$1
+    local os_type=$2
+    local reversion
+    
+    if [ "$os_type" = "android" ] || [ "$os_type" = "android-r26" ]; then
+        os_type="android"
+    fi
+
+    reversion=$(python ${yamlParser_script} "../manifest/${os_type}_3rdparty.yaml" ${repository_name})
+    echo $reversion
+}
+
+if [ "$VERSION" = "N" ]; then
+    VERSION=$(version_get $lib $OS) 
+    if [ "$VERSION" = "None" ]; then
+        echo "-------------------version error:$lib version checking error!!!-----------------------" 
+        exit 1
+    fi
+    
+fi
 
 echo "======================================="
 echo "========= input build params =========="
@@ -332,6 +356,12 @@ function lib_get(){
                 rm -rf libpng 
             fi
             git clone ${thirdParty_intranet_URL}libpng.git -b v1.6.46
+        
+        elif [[ ${repository_name} == "libcgroup" ]]; then
+            git clone ${thirdParty_intranet_URL}gtest.git -b release-1.12.1
+        
+        elif [[ ${repository_name} == "metis" ]]; then
+            git clone ${thirdParty_intranet_URL}GKlib.git -b METIS-v5.1.1-DistDGL-0.5
         
         elif [[ ${repository_name} == "sqlite" ]]; then
 

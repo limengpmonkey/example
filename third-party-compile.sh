@@ -589,6 +589,20 @@ function j6e_platform_build(){
           elif [ ${repository} = "fastcdr" ]; then
              cd $(mkdir BUILD && echo BUILD)
              cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake 
+         
+         elif [ ${repository} = "fastrtps" ]; then
+             cd Fast-DDS
+             #sed -i 's/minor(/minor_code(/g' /apollo/src/fastrtps/Fast-DDS/include/fastrtps/rtps/exceptions/Exception.h
+             # sed -i 's/minor(/minor_code(/g' /apollo/src/fastrtps/Fast-DDS/src/cpp/rtps/exceptions/Exception.cpp
+             pwd
+             cd $(mkdir build && echo build)
+             cmake ..  -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake -Wno-dev -DTHIRDPARTY=ON -DCMAKE_CXX_STANDARD=11
+             make -j4
+             make install
+             cd ../thirdparty/fastcdr
+             cd $(mkdir build && echo build)
+             cmake ..  -DCMAKE_INSTALL_PREFIX=${release_path}/fastcdr -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake
+             
          elif [ ${repository} = "fmt" ]; then
              cd $(mkdir BUILD && echo BUILD)
              cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-horizon.cmake 
@@ -717,7 +731,8 @@ function j6e_platform_build(){
        elif [ ${repository} = "jemalloc" ]; then
               ./autogen.sh 
                j6e_build_env_prepared
-              ./configure --prefix=${release_path}/${repository} --with-pic --host=aarch64-none-linux-gnu --disable-static --enable-shared --enable-cxx --enable-prof --disable-prof-libgcc --disable-prof-gcc
+              #./configure --prefix=${release_path}/${repository} --with-pic --host=aarch64-none-linux-gnu --disable-static --enable-shared --enable-cxx --enable-prof --disable-prof-libgcc --disable-prof-gcc
+              ./configure --prefix=${release_path}/${repository} --with-pic --host=aarch64-none-linux-gnu --disable-static --enable-shared --enable-cxx --enable-prof --enable-stats --with-lg-page=16
        
        elif [ ${repository} = "sophus" ]; then
            cd ../eigen
@@ -982,6 +997,21 @@ function sa8620_platform_build(){
             sa8620_build_env_prepared mozjpeg
             cd $(mkdir build && echo build)
             cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s" -DENABLE_STATIC=False
+         
+          elif [ ${repository} = "fastrtps" ]; then
+             sa8620_build_env_prepared fastrtps
+             cd Fast-DDS
+             #sed -i 's/minor(/minor_code(/g' /apollo/src/fastrtps/Fast-DDS/include/fastrtps/rtps/exceptions/Exception.h
+             # sed -i 's/minor(/minor_code(/g' /apollo/src/fastrtps/Fast-DDS/src/cpp/rtps/exceptions/Exception.cpp
+             pwd
+             cd $(mkdir build && echo build)
+             cmake ..  -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -Wno-dev -DTHIRDPARTY=ON -DCMAKE_CXX_STANDARD=11 -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
+             make -j4
+             make install
+             cd ../thirdparty/fastcdr
+             cd $(mkdir build && echo build)
+             cmake ..  -DCMAKE_INSTALL_PREFIX=${release_path}/fastcdr -DCMAKE_TOOLCHAIN_FILE=${rootPath}/env_for_build/build_config/toolchain-sa8620.cmake -DCMAKE_C_FLAGS_RELEASE="-s" -DCMAKE_CXX_FLAGS_RELEASE="-s"
+             
             
          elif [ ${repository} = "nanopb" ]; then
             sa8620_build_env_prepared nanopb
@@ -1247,7 +1277,8 @@ function sa8620_platform_build(){
           elif [ ${repository} = "jemalloc" ]; then
               ./autogen.sh 
                sa8620_build_env_prepared jemalloc
-              ./configure --prefix=${release_path}/${repository} --with-pic --host=$TARGET --disable-static --enable-shared --enable-cxx --enable-prof --disable-prof-libgcc --disable-prof-gcc
+             # ./configure --prefix=${release_path}/${repository} --with-pic --host=$TARGET --disable-static --enable-shared --enable-cxx --enable-prof --disable-prof-libgcc --disable-prof-gcc
+             ./configure --prefix=${release_path}/${repository} --with-pic --host=$TARGET --disable-static --enable-shared --enable-cxx --enable-prof --enable-stats
          
          elif [ ${repository} = "sophus" ]; then
            cd ../eigen
@@ -1569,7 +1600,7 @@ function linux_platform_build(){
            
           elif [ ${repository} = "jemalloc" ]; then
               ./autogen.sh 
-              ./configure --prefix=${release_path}/${repository} --disable-static --enable-shared --enable-cxx --enable-prof --disable-prof-libgcc --disable-prof-gcc
+              ./configure --prefix=${release_path}/${repository} --disable-static --enable-shared --enable-cxx --enable-prof --disable-prof-libgcc --disable-prof-gcc --enable-log
               
          elif [ ${repository} = "libuv" ]; then
             cd $(mkdir BUILD && echo BUILD)
@@ -1597,6 +1628,12 @@ function linux_platform_build(){
            echo "sophus build...."
            pwd
            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DEIGEN3_INCLUDE_DIR=${release_path}/eigen/include/eigen3 -Dfmt_DIR=${release_path}/fmt/lib/cmake/fmt
+           
+           elif [ ${repository} = "fmt" ]; then
+               cd $(mkdir BUILD && echo BUILD)
+               echo "fmt build...."
+               pwd
+               cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON 
 
           
       
