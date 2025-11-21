@@ -141,7 +141,7 @@ manifest:
 
     - name: abseil-cpp
       remote: 3rdSource
-      revision: '20200225.1'
+      revision: '20220623.1'
       path: src/absl
     - name: x265
       remote: 3rdSource
