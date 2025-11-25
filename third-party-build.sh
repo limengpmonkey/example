@@ -149,8 +149,12 @@ function lib_get(){
     if [ -d "${repository_name}" ];then
         rm -rf ${repository_name}
     fi
-    
-    git clone ${thirdParty_intranet_URL}${repository_name}.git -b $version_num
+  
+    if [ "${repository_name}" = "fastrtps" ] || [ "${repository_name}" = "qpOASES_e" ]; then
+        git clone ${secondParty_intranet_URL}${repository_name}.git -b $version_num
+    else
+        git clone ${thirdParty_intranet_URL}${repository_name}.git -b $version_num
+    fi
     cd $repository_name
     if [[ $(git tag --contains HEAD) != *"$version_num"* ]] && [[ ${repository_name} != libyuv ]] && [[ ${repository_name} != x264 ]]; then
         cd ..

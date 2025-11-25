@@ -1538,12 +1538,17 @@ function linux_platform_build(){
            
            
            cd ../libevent
-    	    ./autogen.sh -ivf
-    	    ./configure --prefix=${release_path}/libevent --enable-shared --enable-static=no --with-pic --with-openssl
+    	    export CFLAGS="-I/apollo/src/output/openssl/include"
+          export LDFLAGS="-L/apollo/src/output/openssl/lib64"
+          export LD_LIBRARY_PATH=/apollo/src/output/openssl/lib64:$LD_LIBRARY_PATH
+            ## sed -i '/#include <signal.h>/a #ifndef SA_RESTART\n#define SA_RESTART 0x10000000\n#endif' signal.c
+            
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/libevent -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DEVENT__DISABLE_TESTS=ON -DEVENT__DISABLE_SAMPLES=ON -DOPENSSL_ROOT_DIR=${release_path}/openssl -DOPENSSL_CRYPTO_LIBRARY=${release_path}/openssl/lib64 -DOPENSSL_INCLUDE_DIR=${release_path}/openssl/include -DOPENSSL_SSL_LIBRARY=${release_path}/openssl/lib64
     	   make -j4
     	   make install 
 
-           cd ../thrift
+           cd ../../thrift
            sudo apt-get update
            sudo apt-get install -y bison flex byacc build-essential
            
@@ -1634,11 +1639,126 @@ function linux_platform_build(){
                echo "fmt build...."
                pwd
                cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON 
-
           
-      
+        elif [ ${repository} = "fastrtps" ]; then
+            cd Fast-DDS
+             #sed -i 's/minor(/minor_code(/g' /apollo/src/fastrtps/Fast-DDS/include/fastrtps/rtps/exceptions/Exception.h
+             # sed -i 's/minor(/minor_code(/g' /apollo/src/fastrtps/Fast-DDS/src/cpp/rtps/exceptions/Exception.cpp
+            
+            cd $(mkdir build && echo build)
+            cmake ..  -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -Wno-dev -DTHIRDPARTY=ON -DCMAKE_CXX_STANDARD=11
+            make -j4
+            make install
+            cd ../thirdparty/fastcdr
+            cd $(mkdir build && echo build)
+            cmake ..  -DCMAKE_INSTALL_PREFIX=${release_path}/fastcdr
+        
+        elif [ ${repository} = "qpOASES_e" ]; then
+            cd releases/3.1.2
+            rm -rf bin
+            mkdir -p bin
+            make  MAKE_STATIC_LIB=1 
+           #note: .a file in releases/3.1.2/bin/libqpOASES_e.a
+        
+        elif [ ${repository} = "flann" ]; then
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository}  -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBUILD_EXAMPLES=OFF -DBUILD_TESTS=OFF -Wno-dev -DCMAKE_CXX_STANDARD=11 -DBUILD_C_BINDINGS=OFF
+         
+        elif [ ${repository} = "unzip" ]; then
+            cp unix/Makefile ./
+            make generic
+        
+         elif [ ${repository} = "libevent" ]; then
+    	  
+    	    cd ../openssl
+           ./config 
+           ./Configure shared --prefix=${release_path}/openssl
+           # remove -m64 dependence
+           sed -i 's/CNF_CFLAGS=-pthread -m64 -Wa,--noexecstack/CNF_CFLAGS=-pthread -Wa,--noexecstack/g' Makefile
+           sed -i 's/CNF_CXXFLAGS=-std=c++11 -pthread -m64/CNF_CXXFLAGS=-std=c++11 -pthread/g' Makefile
+           make -j4
+           make install       
+    	    
+    	    cd ../libevent
+    	    export CFLAGS="-I/apollo/src/output/openssl/include"
+          export LDFLAGS="-L/apollo/src/output/openssl/lib64"
+          export LD_LIBRARY_PATH=/apollo/src/output/openssl/lib64:$LD_LIBRARY_PATH
+            ## sed -i '/#include <signal.h>/a #ifndef SA_RESTART\n#define SA_RESTART 0x10000000\n#endif' signal.c
+            
+            cd $(mkdir build && echo build)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DEVENT__DISABLE_TESTS=ON -DEVENT__DISABLE_SAMPLES=ON -DOPENSSL_ROOT_DIR=${release_path}/openssl -DOPENSSL_CRYPTO_LIBRARY=${release_path}/openssl/lib64 -DOPENSSL_INCLUDE_DIR=${release_path}/openssl/include -DOPENSSL_SSL_LIBRARY=${release_path}/openssl/lib64
+    	  
+    	  elif [ ${repository} = "proj" ]; then
+           echo "dependence build openssl..."
+    	    cd ../openssl
+    	    ./config 
+          ./Configure shared --prefix=${release_path}/openssl
+           make -j4
+           make install
+           
+           cd ../curl
+           ./buildconf -fi
+           ./configure --prefix=${release_path}/curl --with-ssl=${release_path}/openssl --with-pic --enable-shared --enable-static=no --enable-http --with-https
+           make -j16
+           make install
+          
+           echo "dependence build sqlite..."
+             cd ../tcl8.6.0/unix
+             export tcl_cv_strtod_buggy=1
+             export ac_cv_func_strtod=yes
+
+             ./configure --prefix=${release_path}/tcl --enable-shared --with-pic --disable-symbols CFLAGS="-fPIC" 
+             make -j16
+             make install
+             cd ../../sqlite
+            ./configure --prefix=${release_path}/sqlite --enable-shared --with-pic --with-tcl=${release_path}/tcl/lib
+            make -j16
+            make install
+                  
+           echo "dependence build libtiff..."
+            cd ../libtiff
+            cd $(mkdir BUILD && echo BUILD)
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/libtiff -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+
+           make -j4
+           make install
+
+           echo "building PROJ...."
+           cd ../../proj
+           cd $(mkdir build && echo build)
+           export LD_LIBRARY_PATH=${release_path}/openssl/lib64:$LD_LIBRARY_PATH
+
+          cmake .. -DEXE_SQLITE3=${release_path}/sqlite/bin/sqlite3 -DSQLITE3_INCLUDE_DIR=${release_path}/sqlite/include -DSQLITE3_LIBRARY=${release_path}/sqlite/lib/libsqlite3.so -DCURL_INCLUDE_DIR=${release_path}/curl/include -DCURL_LIBRARY=${release_path}/curl/lib/libcurl.so  -DTIFF_INCLUDE_DIR=${release_path}/libtiff/include -DTIFF_LIBRARY_RELEASE=${release_path}/libtiff/lib/libtiff.so -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DAPPLE=False
+          
+        elif [ ${repository} = "tinyxml2" ]; then
+            cd $(mkdir build && echo build)
+
+            cmake .. -DCMAKE_INSTALL_PREFIX=${release_path}/${repository} -DYAML_BUILD_SHARED_LIBS=ON
+         
+         elif [ ${repository} = "uuid" ]; then
+             
+             sudo apt-get update
+             sudo apt install autoconf automake libtool
+             sudo ln -s /usr/bin/aclocal /usr/bin/aclocal-1.13
+             sudo ln -s /usr/bin/automake /usr/bin/automake-1.13
+             autoscan
+             aclocal
+             autoconf
+             automake --add-missing
+             sleep 2s
+            
+             export CFLAGS='-Wno-implicit-function-declaration'
+            ./configure --prefix=${release_path}/${repository} --enable-shared=yes --with-pic
+            autoreconf -ivf
+          
+          elif [ ${repository} = "gperftools" ]; then
+    	    ./autogen.sh
+    	    ./configure --prefix=${release_path}/${repository} --enable-shared --enable-static=no --with-pic
+    	    
+    	    elif [ ${repository} = "ncurses" ]; then
+    	    ./configure --prefix=${release_path}/${repository} --with-shared --with-pic --disable-stripping
       else
-          echo "test"
+          echo "build command don't support, please build its locally."
        
        fi
       
@@ -1835,7 +1955,7 @@ function lib_build(){
     
     else
        linux_platform_build $repository_name
-       platform_package $repository_name
+       # platform_package $repository_name
     fi
     
 }
