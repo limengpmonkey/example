@@ -338,7 +338,7 @@ manifest:
       path: src/glew
     - name: glfw
       remote: 3rdSource
-      revision: 3.3
+      revision: '3.3'
       path: src/glfw  
     - name: tf2
       remote: 3rdSource
