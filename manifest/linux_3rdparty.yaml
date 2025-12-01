@@ -334,11 +334,11 @@ manifest:
       path: src/uv
     - name: glew
       remote: 3rdSource
-      revision: v2.2.0
+      revision: glew-2.2.0
       path: src/glew
     - name: glfw
       remote: 3rdSource
-      revision: v3.3
+      revision: 3.3
       path: src/glfw  
     - name: tf2
       remote: 3rdSource
