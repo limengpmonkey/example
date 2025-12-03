@@ -47,8 +47,8 @@ manifest:
       path: src/jemalloc
     - name: python
       remote: 3rdSource
-      revision: 3.8
-      path: src/python
+      revision: 3.6.9
+      path: src/py
     - name: gtsam
       remote: 3rdSource
       revision: v4.0.2_for_vslam2
@@ -110,7 +110,7 @@ manifest:
 
     - name: abseil-cpp
       remote: 3rdSource
-      revision: '220220623.1'
+      revision: '20220623.1'
       path: src/absl
     - name: x265
       remote: 3rdSource
